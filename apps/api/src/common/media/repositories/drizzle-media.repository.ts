@@ -1,7 +1,11 @@
 import type { MediaStatus } from '@kadr/shared';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import { type DbProvider, firstRowOrThrow, mediaTable } from '@kadr/db';
-import type { CreateMediaData, MediaRepository } from './media.repository.ts';
+import type {
+  CreateMediaData,
+  MediaRepository,
+  UpdateMediaStatusFromInput,
+} from './media.repository.ts';
 
 export class DrizzleMediaRepository implements MediaRepository {
   constructor(private readonly db: DbProvider) {}
@@ -22,12 +26,19 @@ export class DrizzleMediaRepository implements MediaRepository {
     await this.db.current().insert(mediaTable).values(data);
   }
 
-  async updateStatus(ids: string[], status: MediaStatus): Promise<void> {
-    await this.db
+  async updateStatusFrom(input: UpdateMediaStatusFromInput): Promise<string[]> {
+    const rows = await this.db
       .current()
       .update(mediaTable)
-      .set({ status })
-      .where(inArray(mediaTable.id, ids));
+      .set({ status: input.to })
+      .where(
+        and(
+          inArray(mediaTable.id, input.ids),
+          eq(mediaTable.status, input.from),
+        ),
+      )
+      .returning({ id: mediaTable.id });
+    return rows.map((row) => row.id);
   }
 
   async deleteMany(ids: string[]): Promise<void> {

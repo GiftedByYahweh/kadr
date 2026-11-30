@@ -1,3 +1,5 @@
+import { DrizzleJobRepository } from '@common/jobs/repositories/drizzle-job.repository.ts';
+import type { JobRepository } from '@common/jobs/repositories/job.repository.ts';
 import { Argon2PasswordHasher } from '@common/hashing/argon2-password-hasher.ts';
 import type { PasswordHasher } from '@common/hashing/password-hasher.ts';
 import { DrizzleMediaRepository } from '@common/media/repositories/drizzle-media.repository.ts';
@@ -17,6 +19,7 @@ export interface InfrastructureContainer {
   tokenService: TokenService;
   fileStorage: FileStorage;
   mediaRepository: MediaRepository;
+  jobRepository: JobRepository;
 }
 
 export function initInfrastructure(
@@ -30,6 +33,7 @@ export function initInfrastructure(
   const tokenService = new CryptoTokenService();
   const fileStorage = new S3FileStorage(config.storage);
   const mediaRepository = new DrizzleMediaRepository(dbProvider);
+  const jobRepository = new DrizzleJobRepository(dbProvider);
 
   return {
     dbProvider,
@@ -38,5 +42,6 @@ export function initInfrastructure(
     tokenService,
     fileStorage,
     mediaRepository,
+    jobRepository,
   };
 }

@@ -40,6 +40,8 @@ export type {
   StartMediaUploadsFile,
   StartMediaUploadsInput,
 } from './use-cases/start-media-uploads.use-case.ts';
+export { QueueMediaPreviewsUseCase } from './use-cases/queue-media-previews.use-case.ts';
+export type { QueueMediaPreviewsInput } from './use-cases/queue-media-previews.use-case.ts';
 export { ConfirmMediaUploadsUseCase } from './use-cases/confirm-media-uploads.use-case.ts';
 export type { ConfirmMediaUploadsInput } from './use-cases/confirm-media-uploads.use-case.ts';
 export { galleryRoutes } from './routes/gallery.routes.ts';

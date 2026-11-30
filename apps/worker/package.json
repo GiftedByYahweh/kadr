@@ -8,12 +8,11 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@kadr/db": "workspace:*",
     "@kadr/shared": "workspace:*",
-    "pg": "^8.23.1",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "@types/pg": "^8.23.1"
+    "@types/node": "^24.0.0"
   }
 }

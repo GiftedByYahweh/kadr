@@ -3,8 +3,7 @@
   "compilerOptions": {
     "types": ["node"],
     "paths": {
-      "@config": ["./src/config.ts"],
-      "@db/*": ["./src/db/*"]
+      "@config": ["./src/config.ts"]
     }
   },
   "include": ["src"]

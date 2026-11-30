@@ -11,6 +11,7 @@ import {
   galleryRoutes,
   GetGalleryUseCase,
   ListGalleriesUseCase,
+  QueueMediaPreviewsUseCase,
   RegenerateShareTokenUseCase,
   RestoreGalleryUseCase,
   StartMediaUploadsUseCase,
@@ -37,10 +38,15 @@ function initMediaUseCases(
     createGalleryMedia,
     infrastructure.fileStorage,
   );
+  const queueMediaPreviews = new QueueMediaPreviewsUseCase(
+    infrastructure.mediaRepository,
+    infrastructure.jobRepository,
+    infrastructure.uow,
+  );
   const confirmMediaUploads = new ConfirmMediaUploadsUseCase(
     galleryRepository,
     galleryMediaRepository,
-    infrastructure.mediaRepository,
+    queueMediaPreviews,
     infrastructure.fileStorage,
   );
   return { startMediaUploads, confirmMediaUploads };

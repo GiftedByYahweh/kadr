@@ -4,13 +4,14 @@ import {
   type AdminGalleryMediaDto,
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
-import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
 import type { FileStorage } from '@common/storage/file-storage.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
+import type { Gallery } from '../entities/gallery.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type { GalleryMediaRepository } from '../repositories/gallery-media.repository.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
+import type { QueueMediaPreviewsUseCase } from './queue-media-previews.use-case.ts';
 
 export interface ConfirmMediaUploadsInput {
   galleryId: string;
@@ -25,7 +26,7 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
   constructor(
     private readonly galleryRepository: GalleryRepository,
     private readonly galleryMediaRepository: GalleryMediaRepository,
-    private readonly mediaRepository: MediaRepository,
+    private readonly queueMediaPreviews: QueueMediaPreviewsUseCase,
     private readonly fileStorage: FileStorage,
   ) {}
 
@@ -49,7 +50,7 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
       throw new AppError(DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND);
     }
 
-    await this.confirmUploading(media);
+    await this.confirmUploading(gallery, media);
 
     return media.map((item) => {
       const confirmed = ConfirmMediaUploadsUseCase.afterConfirm(item);
@@ -57,18 +58,19 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
     });
   }
 
-  private async confirmUploading(media: GalleryMedia[]) {
+  private async confirmUploading(gallery: Gallery, media: GalleryMedia[]) {
     const uploading = media.filter(
       (item) => item.media.status === MediaStatus.UPLOADING,
     );
     if (uploading.length === 0) return;
 
     await Promise.all(uploading.map((item) => this.assertUploaded(item)));
-    const uploadingIds = uploading.map((item) => item.media.id);
-    await this.mediaRepository.updateStatus(
-      uploadingIds,
-      MediaStatus.PROCESSING,
-    );
+    const mediaIds = uploading.map((item) => item.media.id);
+    await this.queueMediaPreviews.execute({
+      galleryId: gallery.id,
+      userId: gallery.userId,
+      mediaIds,
+    });
   }
 
   private async assertUploaded(galleryMedia: GalleryMedia) {

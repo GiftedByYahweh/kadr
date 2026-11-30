@@ -10,9 +10,15 @@ export interface CreateMediaData {
   sizeBytes: number;
 }
 
+export interface UpdateMediaStatusFromInput {
+  ids: string[];
+  from: MediaStatus;
+  to: MediaStatus;
+}
+
 export interface MediaRepository {
   countByUserAndStatus(userId: string, status: MediaStatus): Promise<number>;
   createMany(data: CreateMediaData[]): Promise<void>;
-  updateStatus(ids: string[], status: MediaStatus): Promise<void>;
+  updateStatusFrom(input: UpdateMediaStatusFromInput): Promise<string[]>;
   deleteMany(ids: string[]): Promise<void>;
 }
