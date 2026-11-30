@@ -1,13 +1,7 @@
 export type { User } from './entities/user.entity.ts';
 export type { Session } from './entities/session.entity.ts';
-export type {
-  CreateUserData,
-  UserRepository,
-} from './repositories/user.repository.ts';
-export type {
-  CreateSessionData,
-  SessionRepository,
-} from './repositories/session.repository.ts';
+export type { UserRepository } from './repositories/user.repository.ts';
+export type { SessionRepository } from './repositories/session.repository.ts';
 export { DrizzleUserRepository } from './repositories/drizzle-user.repository.ts';
 export { DrizzleSessionRepository } from './repositories/drizzle-session.repository.ts';
 export { userMapper } from './mappers/user.mapper.ts';

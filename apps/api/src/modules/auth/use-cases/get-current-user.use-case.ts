@@ -14,7 +14,7 @@ export class GetCurrentUserUseCase implements UseCase<
   constructor(private readonly userRepository: UserRepository) {}
 
   async execute(input: GetCurrentUserInput): Promise<CurrentUserDto | null> {
-    const user = await this.userRepository.findById(input.userId);
+    const user = await this.userRepository.findById({ id: input.userId });
     if (!user) return null;
     return userMapper.toCurrentUserDto(user);
   }

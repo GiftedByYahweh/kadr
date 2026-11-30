@@ -33,19 +33,20 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
   async execute(
     input: ConfirmMediaUploadsInput,
   ): Promise<AdminGalleryMediaDto[]> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.galleryId,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.galleryId,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
     }
 
     const mediaIds = new Set(input.mediaIds);
-    const media = await this.galleryMediaRepository.findInGallery(gallery.id, [
-      ...mediaIds,
-    ]);
+    const media = await this.galleryMediaRepository.findInGallery({
+      galleryId: gallery.id,
+      ids: [...mediaIds],
+    });
     if (media.length !== mediaIds.size) {
       throw new AppError(DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND);
     }

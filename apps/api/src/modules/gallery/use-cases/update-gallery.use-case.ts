@@ -23,10 +23,10 @@ export class UpdateGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: UpdateGalleryInput): Promise<AdminGalleryDto> {
-    const current = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const current = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!current) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (current.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
@@ -35,7 +35,8 @@ export class UpdateGalleryUseCase implements UseCase<
       throw new AppError(DomainErrorCode.GALLERY_EXPIRY_IN_PAST);
     }
 
-    await this.galleryRepository.update(input.id, {
+    await this.galleryRepository.update({
+      id: input.id,
       title: input.title,
       expiresAt: input.expiresAt,
       includedCount: input.includedCount,
@@ -43,10 +44,10 @@ export class UpdateGalleryUseCase implements UseCase<
       currency: input.currency,
     });
 
-    const updated = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const updated = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!updated) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     return galleryMapper.toAdminDto(updated, this.galleryUrl);
   }

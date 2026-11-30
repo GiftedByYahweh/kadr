@@ -19,17 +19,18 @@ export class TrashGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: TrashGalleryInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
     }
 
     const trashedAt = new Date();
-    await this.galleryRepository.updateTrash(input.id, {
+    await this.galleryRepository.update({
+      id: input.id,
       trashedAt,
       expiresAt: gallery.expiresAt,
     });

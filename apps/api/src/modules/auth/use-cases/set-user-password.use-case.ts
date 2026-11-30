@@ -23,13 +23,16 @@ export class SetUserPasswordUseCase implements UseCase<
   ) {}
 
   async execute(input: SetUserPasswordInput): Promise<void> {
-    const user = await this.userRepository.findByEmail(input.email);
+    const user = await this.userRepository.findByEmail({ email: input.email });
     if (!user) throw new AppError(HttpStatusCode.NOT_FOUND, 'User not found');
 
     const passwordHash = await this.passwordHasher.hash(input.password);
     await this.uow.run(async () => {
-      await this.userRepository.updatePasswordHash(user.id, passwordHash);
-      await this.sessionRepository.deleteByUserId(user.id);
+      await this.userRepository.updatePasswordHash({
+        id: user.id,
+        passwordHash,
+      });
+      await this.sessionRepository.deleteByUserId({ userId: user.id });
     });
   }
 }

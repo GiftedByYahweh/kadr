@@ -1,32 +1,37 @@
-import type { MediaStatus } from '@kadr/shared';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import { type DbProvider, firstRowOrThrow, mediaTable } from '@kadr/db';
 import type {
-  CreateMediaData,
+  CountByUserAndStatusInput,
+  CreateManyInput,
+  DeleteManyInput,
   MediaRepository,
-  UpdateMediaStatusFromInput,
+  UpdateStatusFromInput,
 } from './media.repository.ts';
 
 export class DrizzleMediaRepository implements MediaRepository {
   constructor(private readonly db: DbProvider) {}
 
   async countByUserAndStatus(
-    userId: string,
-    status: MediaStatus,
+    input: CountByUserAndStatusInput,
   ): Promise<number> {
     const rows = await this.db
       .current()
       .select({ total: count() })
       .from(mediaTable)
-      .where(and(eq(mediaTable.userId, userId), eq(mediaTable.status, status)));
+      .where(
+        and(
+          eq(mediaTable.userId, input.userId),
+          eq(mediaTable.status, input.status),
+        ),
+      );
     return firstRowOrThrow(rows).total;
   }
 
-  async createMany(data: CreateMediaData[]): Promise<void> {
-    await this.db.current().insert(mediaTable).values(data);
+  async createMany(input: CreateManyInput): Promise<void> {
+    await this.db.current().insert(mediaTable).values(input.items);
   }
 
-  async updateStatusFrom(input: UpdateMediaStatusFromInput): Promise<string[]> {
+  async updateStatusFrom(input: UpdateStatusFromInput): Promise<string[]> {
     const rows = await this.db
       .current()
       .update(mediaTable)
@@ -41,11 +46,11 @@ export class DrizzleMediaRepository implements MediaRepository {
     return rows.map((row) => row.id);
   }
 
-  async deleteMany(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
+  async deleteMany(input: DeleteManyInput): Promise<void> {
+    if (input.ids.length === 0) return;
     await this.db
       .current()
       .delete(mediaTable)
-      .where(inArray(mediaTable.id, ids));
+      .where(inArray(mediaTable.id, input.ids));
   }
 }

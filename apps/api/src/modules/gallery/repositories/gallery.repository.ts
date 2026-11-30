@@ -5,7 +5,7 @@ import type {
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
 
-export interface CreateGalleryData {
+export interface CreateInput {
   userId: string;
   title: string;
   shareToken: string;
@@ -15,20 +15,27 @@ export interface CreateGalleryData {
   currency: Currency;
 }
 
-export interface UpdateGalleryData {
-  title: string | undefined;
-  expiresAt: Date | null | undefined;
-  includedCount: number | undefined;
-  extraPrice: number | undefined;
-  currency: Currency | undefined;
+export interface FindOwnedWithStatsInput {
+  id: string;
+  userId: string;
 }
 
-export interface UpdateGalleryTrashData {
-  trashedAt: Date | null;
-  expiresAt: Date | null;
+export interface UpdateInput {
+  id: string;
+  title?: string | undefined;
+  expiresAt?: Date | null | undefined;
+  includedCount?: number | undefined;
+  extraPrice?: number | undefined;
+  currency?: Currency | undefined;
+  trashedAt?: Date | null | undefined;
 }
 
-export interface GalleryListFilter {
+export interface UpdateShareTokenInput {
+  id: string;
+  shareToken: string;
+}
+
+export interface ListWithStatsInput {
   userId: string;
   trashed: boolean;
   search: string | undefined;
@@ -36,17 +43,29 @@ export interface GalleryListFilter {
   offset: number;
 }
 
+export interface CountActiveAndTrashedInput {
+  userId: string;
+}
+
+export interface FindMediaIdsInput {
+  id: string;
+}
+
+export interface DeleteInput {
+  id: string;
+}
+
 export interface GalleryRepository {
-  countActiveAndTrashed(userId: string): Promise<GalleryCounts>;
-  listWithStats(filter: GalleryListFilter): Promise<GalleryWithStats[]>;
+  countActiveAndTrashed(
+    input: CountActiveAndTrashedInput,
+  ): Promise<GalleryCounts>;
+  listWithStats(input: ListWithStatsInput): Promise<GalleryWithStats[]>;
   findOwnedWithStats(
-    id: string,
-    userId: string,
+    input: FindOwnedWithStatsInput,
   ): Promise<GalleryWithStats | null>;
-  create(data: CreateGalleryData): Promise<Gallery>;
-  update(id: string, data: UpdateGalleryData): Promise<void>;
-  updateShareToken(id: string, shareToken: string): Promise<void>;
-  updateTrash(id: string, data: UpdateGalleryTrashData): Promise<void>;
-  findMediaIds(id: string): Promise<string[]>;
-  delete(id: string): Promise<void>;
+  create(input: CreateInput): Promise<Gallery>;
+  update(input: UpdateInput): Promise<void>;
+  updateShareToken(input: UpdateShareTokenInput): Promise<void>;
+  findMediaIds(input: FindMediaIdsInput): Promise<string[]>;
+  delete(input: DeleteInput): Promise<void>;
 }

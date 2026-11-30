@@ -238,6 +238,9 @@ export function initGalleryContainer(
 - Columns with a fixed set of values (statuses, types) are Postgres enums: `pgEnum('<name>', pgEnumValues(Dictionary))`, where the dictionary is a `const ... as const` from `@kadr/shared` and `pgEnumValues` lives in `packages/db/src/pg-enum-values.ts`. The enum is exported from the table file with the `Enum` suffix (`galleryStatusEnum`). Never `text().$type<...>()` for such columns.
 - Migrations are shared for the whole database in `packages/db/src/migrations/`. Migrations are generated with `drizzle-kit` and committed. Never use `drizzle-kit push`.
 - No `BaseRepository`.
+- Every repository method takes exactly one parameter, `input: <Method>Input`, even when it carries a single field (`findById(input: FindByIdInput)`, `createMany(input: CreateManyInput)`). Never positional parameters, never `Data` / `Filter` names.
+- `<Method>Input` interfaces are short (`CountInGalleryInput`, not `GalleryMediaCountInGalleryInput`) and declared in the port file (`<name>.repository.ts`) next to the port. A record inside `createMany` input is `New<Entity>` (`NewMedia`, `NewJob`), passed as `items`.
+- One repository method per kind of write: partial updates go through a single `update(input: UpdateInput)` with optional fields, not separate methods with the same body.
 - Entities (`entities/*.entity.ts`) are business models with zero ORM imports.
 - Every method of a `drizzle-<name>.repository.ts` returns its result through the row -> entity mapper. Never return a Drizzle row typed as an entity: TypeScript accepts it, but all extra columns (e.g. `passwordHash`) travel along at runtime.
 - Row types (`typeof table.$inferSelect`) are used only in `drizzle-*.repository.ts` and in row -> entity mappers.

@@ -8,39 +8,39 @@ import {
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type {
-  CreateGalleryMediaData,
+  CountInGalleryInput,
+  CreateManyInput,
+  FindInGalleryInput,
+  FindLastPositionInput,
   GalleryMediaRepository,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   constructor(private readonly db: DbProvider) {}
 
-  async countInGallery(galleryId: string): Promise<number> {
+  async countInGallery(input: CountInGalleryInput): Promise<number> {
     const rows = await this.db
       .current()
       .select({ total: count() })
       .from(galleryMediaTable)
-      .where(eq(galleryMediaTable.galleryId, galleryId));
+      .where(eq(galleryMediaTable.galleryId, input.galleryId));
     return firstRowOrThrow(rows).total;
   }
 
-  async findLastPosition(galleryId: string): Promise<number | null> {
+  async findLastPosition(input: FindLastPositionInput): Promise<number | null> {
     const rows = await this.db
       .current()
       .select({ last: max(galleryMediaTable.position) })
       .from(galleryMediaTable)
-      .where(eq(galleryMediaTable.galleryId, galleryId));
+      .where(eq(galleryMediaTable.galleryId, input.galleryId));
     return firstRowOrThrow(rows).last;
   }
 
-  async createMany(data: CreateGalleryMediaData[]): Promise<void> {
-    await this.db.current().insert(galleryMediaTable).values(data);
+  async createMany(input: CreateManyInput): Promise<void> {
+    await this.db.current().insert(galleryMediaTable).values(input.items);
   }
 
-  async findInGallery(
-    galleryId: string,
-    ids: string[],
-  ): Promise<GalleryMedia[]> {
+  async findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]> {
     const rows = await this.db
       .current()
       .select({ galleryMedia: galleryMediaTable, media: mediaTable })
@@ -48,8 +48,8 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
         and(
-          eq(galleryMediaTable.galleryId, galleryId),
-          inArray(galleryMediaTable.id, ids),
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          inArray(galleryMediaTable.id, input.ids),
         ),
       )
       .orderBy(asc(galleryMediaTable.position));

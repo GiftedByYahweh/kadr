@@ -8,7 +8,7 @@ import {
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type {
-  CreateMediaData,
+  NewMedia,
   MediaRepository,
 } from '@common/media/repositories/media.repository.ts';
 import {
@@ -18,7 +18,7 @@ import {
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { UnitOfWork } from '@kadr/db';
 import type {
-  CreateGalleryMediaData,
+  NewGalleryMedia,
   GalleryMediaRepository,
 } from '../repositories/gallery-media.repository.ts';
 import type { StartMediaUploadsFile } from './start-media-uploads.use-case.ts';
@@ -30,8 +30,8 @@ export interface CreateGalleryMediaInput {
 }
 
 export interface CreatedGalleryMedia {
-  galleryMedia: CreateGalleryMediaData;
-  media: CreateMediaData;
+  galleryMedia: NewGalleryMedia;
+  media: NewMedia;
 }
 
 export class CreateGalleryMediaUseCase implements UseCase<
@@ -59,32 +59,32 @@ export class CreateGalleryMediaUseCase implements UseCase<
   execute(input: CreateGalleryMediaInput) {
     return this.uow.run(async () => {
       await this.assertLimits(input);
-      const lastPosition = await this.galleryMediaRepository.findLastPosition(
-        input.galleryId,
-      );
+      const lastPosition = await this.galleryMediaRepository.findLastPosition({
+        galleryId: input.galleryId,
+      });
       const firstPosition = lastPosition === null ? 0 : lastPosition + 1;
       const created = CreateGalleryMediaUseCase.build(input, firstPosition);
 
       const media = created.map((item) => item.media);
       const galleryMedia = created.map((item) => item.galleryMedia);
-      await this.mediaRepository.createMany(media);
-      await this.galleryMediaRepository.createMany(galleryMedia);
+      await this.mediaRepository.createMany({ items: media });
+      await this.galleryMediaRepository.createMany({ items: galleryMedia });
       return created;
     });
   }
 
   private async assertLimits(input: CreateGalleryMediaInput) {
     const newCount = input.files.length;
-    const inGallery = await this.galleryMediaRepository.countInGallery(
-      input.galleryId,
-    );
+    const inGallery = await this.galleryMediaRepository.countInGallery({
+      galleryId: input.galleryId,
+    });
     if (inGallery + newCount > GALLERY_MEDIA_MAX) {
       throw new AppError(DomainErrorCode.GALLERY_MEDIA_LIMIT);
     }
-    const uploading = await this.mediaRepository.countByUserAndStatus(
-      input.userId,
-      MediaStatus.UPLOADING,
-    );
+    const uploading = await this.mediaRepository.countByUserAndStatus({
+      userId: input.userId,
+      status: MediaStatus.UPLOADING,
+    });
     if (uploading + newCount > PENDING_UPLOADS_MAX) {
       throw new AppError(DomainErrorCode.PENDING_UPLOADS_LIMIT);
     }
@@ -106,7 +106,7 @@ export class CreateGalleryMediaUseCase implements UseCase<
       const mediaId = randomUUID();
       const extension =
         CreateGalleryMediaUseCase.EXTENSION_BY_CONTENT_TYPE[file.contentType];
-      const media: CreateMediaData = {
+      const media: NewMedia = {
         id: mediaId,
         userId: input.userId,
         originalName: file.name,
@@ -115,7 +115,7 @@ export class CreateGalleryMediaUseCase implements UseCase<
         contentType: file.contentType,
         sizeBytes: file.sizeBytes,
       };
-      const galleryMedia: CreateGalleryMediaData = {
+      const galleryMedia: NewGalleryMedia = {
         id: randomUUID(),
         galleryId: input.galleryId,
         mediaId,

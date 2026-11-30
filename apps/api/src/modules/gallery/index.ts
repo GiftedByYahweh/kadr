@@ -3,13 +3,7 @@ export type {
   GalleryCounts,
   GalleryWithStats,
 } from './entities/gallery.entity.ts';
-export type {
-  CreateGalleryData,
-  GalleryListFilter,
-  GalleryRepository,
-  UpdateGalleryData,
-  UpdateGalleryTrashData,
-} from './repositories/gallery.repository.ts';
+export type { GalleryRepository } from './repositories/gallery.repository.ts';
 export { DrizzleGalleryRepository } from './repositories/drizzle-gallery.repository.ts';
 export { DrizzleGalleryMediaRepository } from './repositories/drizzle-gallery-media.repository.ts';
 export { ListGalleriesUseCase } from './use-cases/list-galleries.use-case.ts';

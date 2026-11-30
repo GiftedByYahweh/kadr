@@ -37,10 +37,10 @@ export class StartMediaUploadsUseCase implements UseCase<
   async execute(
     input: StartMediaUploadsInput,
   ): Promise<MediaUploadTargetDto[]> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.galleryId,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.galleryId,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);

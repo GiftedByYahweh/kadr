@@ -24,19 +24,21 @@ export class DeleteGalleryUseCase implements UseCase<DeleteGalleryInput, void> {
   ) {}
 
   async execute(input: DeleteGalleryInput) {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.title !== input.confirmTitle) {
       throw new AppError(DomainErrorCode.GALLERY_TITLE_MISMATCH);
     }
 
     await this.uow.run(async () => {
-      const mediaIds = await this.galleryRepository.findMediaIds(gallery.id);
-      await this.mediaRepository.deleteMany(mediaIds);
-      await this.galleryRepository.delete(gallery.id);
+      const mediaIds = await this.galleryRepository.findMediaIds({
+        id: gallery.id,
+      });
+      await this.mediaRepository.deleteMany({ ids: mediaIds });
+      await this.galleryRepository.delete({ id: gallery.id });
     });
     const prefix = mediaStorageKeys.areaPrefix(
       gallery.userId,

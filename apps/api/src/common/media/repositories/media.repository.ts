@@ -1,6 +1,6 @@
 import type { MediaStatus } from '@kadr/shared';
 
-export interface CreateMediaData {
+export interface NewMedia {
   id: string;
   userId: string;
   originalName: string;
@@ -10,15 +10,28 @@ export interface CreateMediaData {
   sizeBytes: number;
 }
 
-export interface UpdateMediaStatusFromInput {
+export interface CountByUserAndStatusInput {
+  userId: string;
+  status: MediaStatus;
+}
+
+export interface UpdateStatusFromInput {
   ids: string[];
   from: MediaStatus;
   to: MediaStatus;
 }
 
+export interface CreateManyInput {
+  items: NewMedia[];
+}
+
+export interface DeleteManyInput {
+  ids: string[];
+}
+
 export interface MediaRepository {
-  countByUserAndStatus(userId: string, status: MediaStatus): Promise<number>;
-  createMany(data: CreateMediaData[]): Promise<void>;
-  updateStatusFrom(input: UpdateMediaStatusFromInput): Promise<string[]>;
-  deleteMany(ids: string[]): Promise<void>;
+  countByUserAndStatus(input: CountByUserAndStatusInput): Promise<number>;
+  createMany(input: CreateManyInput): Promise<void>;
+  updateStatusFrom(input: UpdateStatusFromInput): Promise<string[]>;
+  deleteMany(input: DeleteManyInput): Promise<void>;
 }

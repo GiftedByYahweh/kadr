@@ -31,13 +31,13 @@ export class AuthenticateSessionUseCase implements UseCase<
     if (!input.token) throw new AppError(HttpStatusCode.UNAUTHORIZED);
 
     const tokenHash = this.tokenService.hash(input.token);
-    const session = await this.sessionRepository.findByTokenHash(tokenHash);
+    const session = await this.sessionRepository.findByTokenHash({ tokenHash });
     if (!session) throw new AppError(HttpStatusCode.UNAUTHORIZED);
 
     const now = new Date();
     const isExpired = authService.isSessionExpired(session.expiresAt, now);
     if (isExpired) {
-      await this.sessionRepository.deleteById(session.id);
+      await this.sessionRepository.deleteById({ id: session.id });
       throw new AppError(HttpStatusCode.UNAUTHORIZED);
     }
 
@@ -52,7 +52,7 @@ export class AuthenticateSessionUseCase implements UseCase<
     const shouldRenew = authService.shouldRenewSession(session.expiresAt, now);
     if (!shouldRenew) return null;
     const expiresAt = authService.sessionExpiresAt(now);
-    await this.sessionRepository.updateExpiresAt(session.id, expiresAt);
+    await this.sessionRepository.updateExpiresAt({ id: session.id, expiresAt });
     return expiresAt;
   }
 }

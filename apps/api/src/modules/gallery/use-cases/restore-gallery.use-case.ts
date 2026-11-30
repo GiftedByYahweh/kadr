@@ -23,10 +23,10 @@ export class RestoreGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: RestoreGalleryInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt === null) {
       return galleryMapper.toAdminDto(gallery, this.galleryUrl);
@@ -42,7 +42,8 @@ export class RestoreGalleryUseCase implements UseCase<
 
     const expiresAt =
       input.expiresAt === undefined ? gallery.expiresAt : input.expiresAt;
-    await this.galleryRepository.updateTrash(input.id, {
+    await this.galleryRepository.update({
+      id: input.id,
       trashedAt: null,
       expiresAt,
     });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { JobStatus, JobType, MediaStatus } from '@kadr/shared';
 import type {
-  CreateJobData,
+  NewJob,
   JobRepository,
 } from '@common/jobs/repositories/job.repository.ts';
 import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
@@ -38,14 +38,14 @@ export class QueueMediaPreviewsUseCase implements UseCase<
       if (processingIds.length === 0) return;
 
       const jobs = QueueMediaPreviewsUseCase.buildJobs(input, processingIds);
-      await this.jobRepository.createMany(jobs);
+      await this.jobRepository.createMany({ items: jobs });
     });
   }
 
   private static buildJobs(
     input: QueueMediaPreviewsInput,
     mediaIds: string[],
-  ): CreateJobData[] {
+  ): NewJob[] {
     const prefix = mediaStorageKeys.areaPrefix(
       input.userId,
       MediaArea.GALLERIES,

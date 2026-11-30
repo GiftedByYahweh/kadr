@@ -2,47 +2,53 @@ import { eq } from 'drizzle-orm';
 import { type DbProvider, firstRowOrThrow, usersTable } from '@kadr/db';
 import type { User } from '../entities/user.entity.ts';
 import { userMapper } from '../mappers/user.mapper.ts';
-import type { CreateUserData, UserRepository } from './user.repository.ts';
+import type {
+  CreateInput,
+  FindByEmailInput,
+  FindByIdInput,
+  UserRepository,
+  UpdatePasswordHashInput,
+} from './user.repository.ts';
 
 export class DrizzleUserRepository implements UserRepository {
   constructor(private readonly db: DbProvider) {}
 
-  async findById(id: string): Promise<User | null> {
+  async findById(input: FindByIdInput): Promise<User | null> {
     const rows = await this.db
       .current()
       .select()
       .from(usersTable)
-      .where(eq(usersTable.id, id));
+      .where(eq(usersTable.id, input.id));
     const row = rows[0];
     if (!row) return null;
     return userMapper.toEntity(row);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(input: FindByEmailInput): Promise<User | null> {
     const rows = await this.db
       .current()
       .select()
       .from(usersTable)
-      .where(eq(usersTable.email, email));
+      .where(eq(usersTable.email, input.email));
     const row = rows[0];
     if (!row) return null;
     return userMapper.toEntity(row);
   }
 
-  async create(data: CreateUserData): Promise<User> {
+  async create(input: CreateInput): Promise<User> {
     const rows = await this.db
       .current()
       .insert(usersTable)
-      .values(data)
+      .values(input)
       .returning();
     return userMapper.toEntity(firstRowOrThrow(rows));
   }
 
-  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+  async updatePasswordHash(input: UpdatePasswordHashInput): Promise<void> {
     await this.db
       .current()
       .update(usersTable)
-      .set({ passwordHash })
-      .where(eq(usersTable.id, id));
+      .set({ passwordHash: input.passwordHash })
+      .where(eq(usersTable.id, input.id));
   }
 }

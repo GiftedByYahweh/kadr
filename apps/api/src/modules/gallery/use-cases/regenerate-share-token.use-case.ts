@@ -22,17 +22,20 @@ export class RegenerateShareTokenUseCase implements UseCase<
   ) {}
 
   async execute(input: RegenerateShareTokenInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
     }
 
     const shareToken = this.tokenService.generate();
-    await this.galleryRepository.updateShareToken(input.id, shareToken);
+    await this.galleryRepository.updateShareToken({
+      id: input.id,
+      shareToken,
+    });
     const galleryWithToken: GalleryWithStats = { ...gallery, shareToken };
     return galleryMapper.toAdminDto(galleryWithToken, this.galleryUrl);
   }

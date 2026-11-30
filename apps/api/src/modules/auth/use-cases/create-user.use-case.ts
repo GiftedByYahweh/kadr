@@ -21,7 +21,9 @@ export class CreateUserUseCase implements UseCase<
   ) {}
 
   async execute(input: CreateUserInput): Promise<CurrentUserDto> {
-    const existing = await this.userRepository.findByEmail(input.email);
+    const existing = await this.userRepository.findByEmail({
+      email: input.email,
+    });
     if (existing) {
       throw new AppError(HttpStatusCode.CONFLICT, 'Email is already taken');
     }

@@ -1,6 +1,6 @@
 import type { Session } from '../entities/session.entity.ts';
 
-export interface CreateSessionData {
+export interface CreateInput {
   userId: string;
   tokenHash: string;
   userAgent: string | null;
@@ -8,10 +8,27 @@ export interface CreateSessionData {
   expiresAt: Date;
 }
 
+export interface UpdateExpiresAtInput {
+  id: string;
+  expiresAt: Date;
+}
+
+export interface FindByTokenHashInput {
+  tokenHash: string;
+}
+
+export interface DeleteByIdInput {
+  id: string;
+}
+
+export interface DeleteByUserIdInput {
+  userId: string;
+}
+
 export interface SessionRepository {
-  findByTokenHash(tokenHash: string): Promise<Session | null>;
-  create(data: CreateSessionData): Promise<Session>;
-  updateExpiresAt(id: string, expiresAt: Date): Promise<void>;
-  deleteById(id: string): Promise<void>;
-  deleteByUserId(userId: string): Promise<void>;
+  findByTokenHash(input: FindByTokenHashInput): Promise<Session | null>;
+  create(input: CreateInput): Promise<Session>;
+  updateExpiresAt(input: UpdateExpiresAtInput): Promise<void>;
+  deleteById(input: DeleteByIdInput): Promise<void>;
+  deleteByUserId(input: DeleteByUserIdInput): Promise<void>;
 }

@@ -19,10 +19,10 @@ export class GetGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: GetGalleryInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (gallery === null) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     return galleryMapper.toAdminDto(gallery, this.galleryUrl);
   }
