@@ -19,6 +19,9 @@ export const AdminApiRoutes = {
     restore: `${ADMIN_GALLERY}/restore`,
     shareToken: `${ADMIN_GALLERY}/share-token`,
     media: `${ADMIN_GALLERY}/media`,
+    cover: `${ADMIN_GALLERY}/cover`,
     mediaUploads: `${ADMIN_GALLERY}/media/uploads`,
+    mediaOriginal: `${ADMIN_GALLERY}/media/:mediaId/original`,
+    mediaPosition: `${ADMIN_GALLERY}/media/:mediaId/position`,
   },
 } as const;

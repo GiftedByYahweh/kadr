@@ -1,6 +1,6 @@
 import type { CurrentUserDto } from '@kadr/shared';
 import type { User } from '../entities/user.entity.ts';
-import type { usersTable } from '../tables/users.table.ts';
+import type { usersTable } from '@kadr/db';
 
 type UserRow = typeof usersTable.$inferSelect;
 

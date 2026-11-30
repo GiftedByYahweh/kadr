@@ -1,20 +1,65 @@
+import type { PositionCursor } from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 
-export interface CreateGalleryMediaData {
+export interface NewGalleryMedia {
   id: string;
   galleryId: string;
-  originalName: string;
-  storageKey: string;
-  contentType: string;
-  sizeBytes: number;
+  mediaId: string;
   position: number;
 }
 
+export interface FindInGalleryInput {
+  galleryId: string;
+  ids: string[];
+}
+
+export interface ListInGalleryInput {
+  galleryId: string;
+  after: PositionCursor | null;
+  limit: number;
+}
+
+export interface FindOneInGalleryInput {
+  galleryId: string;
+  id: string;
+}
+
+export interface FindCoverInput {
+  galleryId: string;
+}
+
+export interface UpdateInput {
+  galleryId: string;
+  ids: string[];
+  isCover: boolean;
+}
+
+export interface MoveAfterInput {
+  galleryId: string;
+  id: string;
+  afterId: string | null;
+}
+
+export interface CountInGalleryInput {
+  galleryId: string;
+}
+
+export interface FindLastPositionInput {
+  galleryId: string;
+}
+
+export interface CreateManyInput {
+  items: NewGalleryMedia[];
+}
+
 export interface GalleryMediaRepository {
-  countInGallery(galleryId: string): Promise<number>;
-  countUploadingByUser(userId: string): Promise<number>;
-  findLastPosition(galleryId: string): Promise<number | null>;
-  createUploading(data: CreateGalleryMediaData[]): Promise<void>;
-  findInGallery(galleryId: string, ids: string[]): Promise<GalleryMedia[]>;
-  markProcessing(ids: string[]): Promise<void>;
+  countInGallery(input: CountInGalleryInput): Promise<number>;
+  findLastPosition(input: FindLastPositionInput): Promise<number | null>;
+  createMany(input: CreateManyInput): Promise<void>;
+  findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]>;
+  findOneInGallery(input: FindOneInGalleryInput): Promise<GalleryMedia | null>;
+  findCover(input: FindCoverInput): Promise<GalleryMedia | null>;
+  update(input: UpdateInput): Promise<void>;
+  moveAfter(input: MoveAfterInput): Promise<void>;
+  listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
 }

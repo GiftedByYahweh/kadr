@@ -1,82 +1,158 @@
-import { MediaStatus } from '@kadr/shared';
-import { and, asc, count, eq, inArray, max } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import { and, asc, count, eq, inArray, max, sql } from 'drizzle-orm';
+import {
+  type DbProvider,
+  firstRowOrThrow,
+  galleryMediaTable,
+  keysetPaginationQuery,
+  mediaTable,
+} from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
-import { galleriesTable } from '../tables/galleries.table.ts';
-import { galleryMediaTable } from '../tables/gallery-media.table.ts';
 import type {
-  CreateGalleryMediaData,
+  CountInGalleryInput,
+  CreateManyInput,
+  FindCoverInput,
+  FindInGalleryInput,
+  FindOneInGalleryInput,
+  FindLastPositionInput,
   GalleryMediaRepository,
+  ListInGalleryInput,
+  MoveAfterInput,
+  UpdateInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   constructor(private readonly db: DbProvider) {}
 
-  async countInGallery(galleryId: string): Promise<number> {
+  async countInGallery(input: CountInGalleryInput): Promise<number> {
     const rows = await this.db
       .current()
       .select({ total: count() })
       .from(galleryMediaTable)
-      .where(eq(galleryMediaTable.galleryId, galleryId));
+      .where(eq(galleryMediaTable.galleryId, input.galleryId));
     return firstRowOrThrow(rows).total;
   }
 
-  async countUploadingByUser(userId: string): Promise<number> {
-    const rows = await this.db
-      .current()
-      .select({ total: count() })
-      .from(galleryMediaTable)
-      .innerJoin(
-        galleriesTable,
-        eq(galleriesTable.id, galleryMediaTable.galleryId),
-      )
-      .where(
-        and(
-          eq(galleriesTable.userId, userId),
-          eq(galleryMediaTable.status, MediaStatus.UPLOADING),
-        ),
-      );
-    return firstRowOrThrow(rows).total;
-  }
-
-  async findLastPosition(galleryId: string): Promise<number | null> {
+  async findLastPosition(input: FindLastPositionInput): Promise<number | null> {
     const rows = await this.db
       .current()
       .select({ last: max(galleryMediaTable.position) })
       .from(galleryMediaTable)
-      .where(eq(galleryMediaTable.galleryId, galleryId));
+      .where(eq(galleryMediaTable.galleryId, input.galleryId));
     return firstRowOrThrow(rows).last;
   }
 
-  async createUploading(data: CreateGalleryMediaData[]): Promise<void> {
-    await this.db.current().insert(galleryMediaTable).values(data);
+  async createMany(input: CreateManyInput): Promise<void> {
+    await this.db.current().insert(galleryMediaTable).values(input.items);
   }
 
-  async findInGallery(
-    galleryId: string,
-    ids: string[],
-  ): Promise<GalleryMedia[]> {
+  async findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]> {
     const rows = await this.db
       .current()
-      .select()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
       .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
         and(
-          eq(galleryMediaTable.galleryId, galleryId),
-          inArray(galleryMediaTable.id, ids),
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          inArray(galleryMediaTable.id, input.ids),
         ),
       )
       .orderBy(asc(galleryMediaTable.position));
     return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
-  async markProcessing(ids: string[]): Promise<void> {
+  async findOneInGallery(
+    input: FindOneInGalleryInput,
+  ): Promise<GalleryMedia | null> {
+    const rows = await this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          eq(galleryMediaTable.id, input.id),
+        ),
+      );
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMediaMapper.toEntity(row);
+  }
+
+  async findCover(input: FindCoverInput): Promise<GalleryMedia | null> {
+    const rows = await this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          eq(galleryMediaTable.isCover, true),
+        ),
+      );
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMediaMapper.toEntity(row);
+  }
+
+  async update(input: UpdateInput): Promise<void> {
     await this.db
       .current()
       .update(galleryMediaTable)
-      .set({ status: MediaStatus.PROCESSING })
-      .where(inArray(galleryMediaTable.id, ids));
+      .set({ isCover: input.isCover })
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          inArray(galleryMediaTable.id, input.ids),
+        ),
+      );
+  }
+
+  async moveAfter(input: MoveAfterInput): Promise<void> {
+    await this.db.current().execute(sql`
+      with anchor as (
+        select position, id from gallery_media where id = ${input.afterId}::uuid
+      ),
+      ordered as (
+        select
+          gm.id,
+          row_number() over (
+            order by
+              case when gm.id = ${input.id}::uuid
+                then coalesce((select position from anchor), -1)
+                else gm.position end,
+              case when gm.id = ${input.id}::uuid
+                then coalesce((select id from anchor), gm.id)
+                else gm.id end,
+              case when gm.id = ${input.id}::uuid then 1 else 0 end
+          ) - 1 as new_position
+        from gallery_media gm
+        where gm.gallery_id = ${input.galleryId}::uuid
+      )
+      update gallery_media gm
+      set position = ordered.new_position
+      from ordered
+      where gm.id = ordered.id and gm.position <> ordered.new_position
+    `);
+  }
+
+  async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {
+    const query = this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .$dynamic();
+    const rows = await keysetPaginationQuery.byPosition(query, {
+      where: eq(galleryMediaTable.galleryId, input.galleryId),
+      position: galleryMediaTable.position,
+      id: galleryMediaTable.id,
+      cursor: input.after,
+      limit: input.limit,
+    });
+    return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 }

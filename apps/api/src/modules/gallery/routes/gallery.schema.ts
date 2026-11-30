@@ -1,10 +1,15 @@
 import {
   confirmMediaUploadsRequestSchema,
   createGalleryRequestSchema,
+  deleteGalleryMediaRequestSchema,
   deleteGalleryQuerySchema,
   galleryIdParamsSchema,
+  galleryMediaParamsSchema,
+  listGalleryMediaQuerySchema,
+  moveGalleryMediaRequestSchema,
   listGalleriesQuerySchema,
   restoreGalleryRequestSchema,
+  setGalleryCoverRequestSchema,
   startMediaUploadsRequestSchema,
   updateGalleryRequestSchema,
 } from '@kadr/shared';
@@ -23,6 +28,23 @@ export const galleryRouteSchemas = {
     params: galleryIdParamsSchema,
     body: startMediaUploadsRequestSchema,
   },
+  listMedia: {
+    params: galleryIdParamsSchema,
+    querystring: listGalleryMediaQuerySchema,
+  },
+  setCover: {
+    params: galleryIdParamsSchema,
+    body: setGalleryCoverRequestSchema,
+  },
+  deleteMedia: {
+    params: galleryIdParamsSchema,
+    body: deleteGalleryMediaRequestSchema,
+  },
+  moveMedia: {
+    params: galleryMediaParamsSchema,
+    body: moveGalleryMediaRequestSchema,
+  },
+  mediaOriginal: { params: galleryMediaParamsSchema },
   confirmMediaUploads: {
     params: galleryIdParamsSchema,
     body: confirmMediaUploadsRequestSchema,

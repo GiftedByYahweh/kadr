@@ -6,15 +6,18 @@ x-logging: &logging
     max-size: 10m
     max-file: '3'
 
-x-api-environment: &api-environment
-  DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
-  PASSWORD_PEPPER: ${PASSWORD_PEPPER:?}
+x-storage-environment: &storage-environment
   STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:?}
   STORAGE_REGION: ${STORAGE_REGION:?}
   STORAGE_BUCKET: ${STORAGE_BUCKET:?}
   STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:?}
   STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:?}
   STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE:?}
+
+x-api-environment: &api-environment
+  <<: *storage-environment
+  DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+  PASSWORD_PEPPER: ${PASSWORD_PEPPER:?}
   GALLERY_URL: ${GALLERY_URL:?}
 
 x-api-build: &api-build
@@ -68,6 +71,21 @@ services:
       timeout: 3s
       retries: 5
       start_period: 15s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    image: kadr-worker
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    environment:
+      <<: *storage-environment
+      DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
     depends_on:
       migrate:
         condition: service_completed_successfully

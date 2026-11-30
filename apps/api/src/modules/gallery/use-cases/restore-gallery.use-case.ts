@@ -5,6 +5,7 @@ import {
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -23,13 +24,17 @@ export class RestoreGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: RestoreGalleryInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      gallery.shareToken,
+    );
     if (gallery.trashedAt === null) {
-      return galleryMapper.toAdminDto(gallery, this.galleryUrl);
+      return galleryMapper.toAdminDto(gallery, shareUrl, null);
     }
 
     const isExpired = gallery.expiresAt && gallery.expiresAt <= new Date();
@@ -42,7 +47,8 @@ export class RestoreGalleryUseCase implements UseCase<
 
     const expiresAt =
       input.expiresAt === undefined ? gallery.expiresAt : input.expiresAt;
-    await this.galleryRepository.updateTrash(input.id, {
+    await this.galleryRepository.update({
+      id: input.id,
       trashedAt: null,
       expiresAt,
     });
@@ -53,7 +59,8 @@ export class RestoreGalleryUseCase implements UseCase<
         trashedAt: null,
         expiresAt,
       },
-      this.galleryUrl,
+      shareUrl,
+      null,
     );
   }
 }

@@ -3,57 +3,124 @@ import type { AuthGuard } from '@modules/auth/index.ts';
 import {
   ConfirmMediaUploadsUseCase,
   CountGalleriesUseCase,
+  CreateGalleryMediaUseCase,
   CreateGalleryUseCase,
+  DeleteGalleryMediaUseCase,
   DeleteGalleryUseCase,
   DrizzleGalleryMediaRepository,
   DrizzleGalleryRepository,
   galleryRoutes,
   GetGalleryUseCase,
+  GetMediaOriginalUseCase,
   ListGalleriesUseCase,
+  ListGalleryMediaUseCase,
+  MoveGalleryMediaUseCase,
+  QueueMediaPreviewsUseCase,
   RegenerateShareTokenUseCase,
   RestoreGalleryUseCase,
+  SetGalleryCoverUseCase,
   StartMediaUploadsUseCase,
   TrashGalleryUseCase,
   UpdateGalleryUseCase,
 } from '@modules/gallery/index.ts';
-import type { GalleryRepository } from '@modules/gallery/index.ts';
+import type {
+  GalleryMediaRepository,
+  GalleryRepository,
+} from '@modules/gallery/index.ts';
 import type { InfrastructureContainer } from './infrastructure.container.ts';
 
-function initMediaUseCases(
+function initUploadUseCases(
   infrastructure: InfrastructureContainer,
   galleryRepository: GalleryRepository,
+  galleryMediaRepository: GalleryMediaRepository,
 ) {
-  const galleryMediaRepository = new DrizzleGalleryMediaRepository(
-    infrastructure.dbProvider,
+  const createGalleryMedia = new CreateGalleryMediaUseCase(
+    galleryMediaRepository,
+    infrastructure.mediaRepository,
+    infrastructure.uow,
   );
   const startMediaUploads = new StartMediaUploadsUseCase(
     galleryRepository,
-    galleryMediaRepository,
+    createGalleryMedia,
     infrastructure.fileStorage,
+  );
+  const queueMediaPreviews = new QueueMediaPreviewsUseCase(
+    infrastructure.mediaRepository,
+    infrastructure.jobRepository,
+    infrastructure.uow,
   );
   const confirmMediaUploads = new ConfirmMediaUploadsUseCase(
     galleryRepository,
     galleryMediaRepository,
+    queueMediaPreviews,
     infrastructure.fileStorage,
   );
   return { startMediaUploads, confirmMediaUploads };
 }
 
-export function initGalleryContainer(
+function initMediaUseCases(
+  infrastructure: InfrastructureContainer,
+  galleryRepository: GalleryRepository,
+  galleryMediaRepository: GalleryMediaRepository,
+) {
+  const listGalleryMedia = new ListGalleryMediaUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.fileStorage,
+  );
+  const getMediaOriginal = new GetMediaOriginalUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.fileStorage,
+  );
+  const setGalleryCover = new SetGalleryCoverUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.uow,
+  );
+  const deleteGalleryMedia = new DeleteGalleryMediaUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.mediaRepository,
+    infrastructure.fileStorage,
+    infrastructure.logger,
+  );
+  const moveGalleryMedia = new MoveGalleryMediaUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+  );
+  return {
+    listGalleryMedia,
+    getMediaOriginal,
+    setGalleryCover,
+    deleteGalleryMedia,
+    moveGalleryMedia,
+  };
+}
+
+function initReadUseCases(
   config: AppConfig,
   infrastructure: InfrastructureContainer,
-  authGuard: AuthGuard,
+  galleryRepository: GalleryRepository,
 ) {
-  const galleryRepository = new DrizzleGalleryRepository(
-    infrastructure.dbProvider,
+  const listGalleries = new ListGalleriesUseCase(
+    galleryRepository,
+    infrastructure.fileStorage,
   );
-
-  const listGalleries = new ListGalleriesUseCase(galleryRepository);
   const countGalleries = new CountGalleriesUseCase(galleryRepository);
   const getGallery = new GetGalleryUseCase(
     galleryRepository,
     config.gallery.url,
+    infrastructure.fileStorage,
   );
+  return { listGalleries, countGalleries, getGallery };
+}
+
+function initSettingsUseCases(
+  config: AppConfig,
+  infrastructure: InfrastructureContainer,
+  galleryRepository: GalleryRepository,
+) {
   const createGallery = new CreateGalleryUseCase(
     galleryRepository,
     infrastructure.tokenService,
@@ -68,6 +135,14 @@ export function initGalleryContainer(
     infrastructure.tokenService,
     config.gallery.url,
   );
+  return { createGallery, updateGallery, regenerateShareToken };
+}
+
+function initTrashUseCases(
+  config: AppConfig,
+  infrastructure: InfrastructureContainer,
+  galleryRepository: GalleryRepository,
+) {
   const trashGallery = new TrashGalleryUseCase(
     galleryRepository,
     config.gallery.url,
@@ -78,26 +153,57 @@ export function initGalleryContainer(
   );
   const deleteGallery = new DeleteGalleryUseCase(
     galleryRepository,
+    infrastructure.mediaRepository,
+    infrastructure.uow,
     infrastructure.fileStorage,
   );
+  return { trashGallery, restoreGallery, deleteGallery };
+}
 
-  const { startMediaUploads, confirmMediaUploads } = initMediaUseCases(
+export function initGalleryContainer(
+  config: AppConfig,
+  infrastructure: InfrastructureContainer,
+  authGuard: AuthGuard,
+) {
+  const { dbProvider } = infrastructure;
+  const galleryRepository = new DrizzleGalleryRepository(dbProvider);
+  const galleryMediaRepository = new DrizzleGalleryMediaRepository(dbProvider);
+
+  const read = initReadUseCases(config, infrastructure, galleryRepository);
+  const settings = initSettingsUseCases(
+    config,
     infrastructure,
     galleryRepository,
   );
+  const trash = initTrashUseCases(config, infrastructure, galleryRepository);
+  const uploads = initUploadUseCases(
+    infrastructure,
+    galleryRepository,
+    galleryMediaRepository,
+  );
+  const media = initMediaUseCases(
+    infrastructure,
+    galleryRepository,
+    galleryMediaRepository,
+  );
 
   const routes = galleryRoutes({
-    listGalleries,
-    countGalleries,
-    getGallery,
-    createGallery,
-    updateGallery,
-    regenerateShareToken,
-    trashGallery,
-    restoreGallery,
-    deleteGallery,
-    startMediaUploads,
-    confirmMediaUploads,
+    listGalleries: read.listGalleries,
+    countGalleries: read.countGalleries,
+    getGallery: read.getGallery,
+    createGallery: settings.createGallery,
+    updateGallery: settings.updateGallery,
+    regenerateShareToken: settings.regenerateShareToken,
+    trashGallery: trash.trashGallery,
+    restoreGallery: trash.restoreGallery,
+    deleteGallery: trash.deleteGallery,
+    startMediaUploads: uploads.startMediaUploads,
+    confirmMediaUploads: uploads.confirmMediaUploads,
+    listGalleryMedia: media.listGalleryMedia,
+    getMediaOriginal: media.getMediaOriginal,
+    setGalleryCover: media.setGalleryCover,
+    deleteGalleryMedia: media.deleteGalleryMedia,
+    moveGalleryMedia: media.moveGalleryMedia,
     authGuard,
   });
 

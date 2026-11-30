@@ -3,6 +3,7 @@ import { AppError } from '@common/error/app.error.ts';
 import type { TokenService } from '@common/tokens/token-service.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryWithStats } from '../entities/gallery.entity.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -22,18 +23,25 @@ export class RegenerateShareTokenUseCase implements UseCase<
   ) {}
 
   async execute(input: RegenerateShareTokenInput): Promise<AdminGalleryDto> {
-    const gallery = await this.galleryRepository.findOwnedWithStats(
-      input.id,
-      input.userId,
-    );
+    const gallery = await this.galleryRepository.findOwnedWithStats({
+      id: input.id,
+      userId: input.userId,
+    });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
     if (gallery.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
     }
 
     const shareToken = this.tokenService.generate();
-    await this.galleryRepository.updateShareToken(input.id, shareToken);
+    await this.galleryRepository.updateShareToken({
+      id: input.id,
+      shareToken,
+    });
     const galleryWithToken: GalleryWithStats = { ...gallery, shareToken };
-    return galleryMapper.toAdminDto(galleryWithToken, this.galleryUrl);
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      galleryWithToken.shareToken,
+    );
+    return galleryMapper.toAdminDto(galleryWithToken, shareUrl, null);
   }
 }

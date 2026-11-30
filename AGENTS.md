@@ -53,14 +53,16 @@
 
 - **pnpm workspaces**: `apps/*`, `packages/*`.
 
-| Package           | Role                         | Stack                               |
-| ----------------- | ---------------------------- | ----------------------------------- |
-| `apps/api`        | Backend API                  | Fastify, Drizzle ORM, PostgreSQL    |
-| `apps/admin`      | Admin panel for photographer | Vue 3, vue-router, TanStack Query   |
-| `apps/gallery`    | Client gallery               | Vue 3 (single page, no router)      |
-| `apps/portfolio`  | Public portfolio site        | Astro (static)                      |
-| `packages/shared` | Shared types, DTOs, Zod      | TypeScript, Zod                     |
-| `packages/ui`     | Shared Vue components        | Vue 3, Reka UI (headless behaviour) |
+| Package            | Role                         | Stack                               |
+| ------------------ | ---------------------------- | ----------------------------------- |
+| `apps/api`         | Backend API                  | Fastify, Drizzle ORM, PostgreSQL    |
+| `apps/admin`       | Admin panel for photographer | Vue 3, vue-router, TanStack Query   |
+| `apps/gallery`     | Client gallery               | Vue 3 (single page, no router)      |
+| `apps/portfolio`   | Public portfolio site        | Astro (static)                      |
+| `packages/db`      | Database schema, migrations  | Drizzle ORM, PostgreSQL             |
+| `packages/shared`  | Shared types, DTOs, Zod      | TypeScript, Zod                     |
+| `packages/storage` | File storage port + S3       | AWS SDK (S3 / R2)                   |
+| `packages/ui`      | Shared Vue components        | Vue 3, Reka UI (headless behaviour) |
 
 - Internal packages are consumed as TypeScript source (`exports` → `./src/index.ts`), no build step. Depend on them with `workspace:*`.
 - `@kadr/shared` must stay framework-free (no Vue, Fastify, Drizzle). All apps (admin, gallery, portfolio) share one UI system: `@kadr/ui`. No third-party styled component library (PrimeVue etc.).
@@ -75,7 +77,7 @@
 - **Development (`pnpm dev`)**: PostgreSQL runs in Docker (`docker-compose.yml`, service `postgres`), all apps run on the host with hot reload.
 - **Compose files**: `docker-compose.yml` is the production base (the server runs only this file); `docker-compose.override.yml` is local only (published ports for PostgreSQL and Caddy) and is loaded automatically by `docker compose`.
 - **Full stack in Docker (`pnpm docker:up` / `pnpm docker:down`)**: `migrate` applies migrations once, then `api` starts (`node --import tsx`, production dependencies only, `node` user). `caddy` (`docker/caddy/`) serves the static builds of `admin`, `gallery`, `portfolio` and proxies `/api/*` of admin and gallery to `api`. Site addresses come from `ADMIN_ADDRESS`, `GALLERY_ADDRESS`, `PORTFOLIO_ADDRESS` (local: ports, production: domains with automatic HTTPS).
-- Migrations are applied by `scripts/migrate.ts` (`pnpm --filter @kadr/api db:migrate` locally); drizzle-kit is only used to generate them.
+- Migrations are applied by `apps/api/scripts/migrate.ts` (`pnpm --filter @kadr/api db:migrate` locally); drizzle-kit is only used to generate them (`pnpm --filter @kadr/db db:generate`).
 - `pnpm dev` and `pnpm docker:up` use the same host ports; run one at a time.
 - Ports: api `4000`, admin `5180`, gallery `5181`, portfolio `4321`, PostgreSQL `5440`. Do not change them without a reason: ports `3000`, `5173`–`5174`, `5432`–`5434` are taken by other local projects.
 - All environment variables live in one root `.env` (created from `.env.example`, never committed). It is read by the api (`--env-file`), drizzle-kit, the Vite configs of admin and gallery, and docker-compose.
@@ -91,9 +93,7 @@
 src/
 ├── modules/<feature>/   # Business feature modules (vertical slices)
 ├── container/           # Composition root: wires modules with infrastructure
-├── db/                  # Drizzle client, migrations, unit of work
 ├── common/              # Cross-cutting: errors, response helpers, guards, utils
-├── logger/              # Logger port + ConsoleLogger
 ├── config.ts            # loadAppConfig(): typed config from env via requireEnv
 ├── server.ts            # buildServer(): Fastify instance, hooks, error handlers, routes
 └── main.ts              # Entry: config, container, server, listen, graceful shutdown
@@ -106,8 +106,6 @@ src/modules/<feature>/
 ├── repositories/
 │   ├── <name>.repository.ts         # Repository port interface
 │   └── drizzle-<name>.repository.ts # Drizzle implementation
-├── tables/
-│   └── <name>.table.ts              # Drizzle table definition
 ├── mappers/
 │   └── <name>.mapper.ts             # DB row -> entity, entity -> DTO
 ├── use-cases/
@@ -121,7 +119,7 @@ src/modules/<feature>/
 
 - No controllers: route handlers parse the request, call one use case and return its result.
 - Modules never import from `src/container/`; only the container depends on modules.
-- Imports inside one module (or one top-level folder such as `db/`, `container/`) are relative. Imports that cross into another area use the `@` aliases from `apps/api/tsconfig.json` (`@common/*`, `@config`, `@container/*`, `@db/*`, `@logger/*`, `@modules/*`), always with the explicit `.ts` extension. Never `../` out of the current module.
+- Imports inside one module (or one top-level folder such as `container/`) are relative. Imports that cross into another area use the `@` aliases from `apps/api/tsconfig.json` (`@common/*`, `@config`, `@container/*`, `@modules/*`), always with the explicit `.ts` extension. Never `../` out of the current module.
 
 ### 4.2 Single Use Case per Route & Atomic Transactions
 
@@ -223,7 +221,7 @@ export function initGalleryContainer(
 - Fastify is used only in `src/server.ts`, `src/main.ts`, `*.routes.ts`, `*.guard.ts` and helpers inside a module's `routes/` folder (e.g. `session-cookie.ts`). `FastifyRequest`/`FastifyReply` never reach use cases, services or repositories.
 - Route schemas live in `*.schema.ts`, never inline in handlers.
 - Env variables are read only in `src/config.ts` via `requireEnv` from `@kadr/shared` (also used in Vite configs); the rest of the code receives `AppConfig`.
-- Logging goes through the `Logger` port (`src/logger/`); Fastify's built-in logger is off.
+- Logging goes through the `Logger` port and `ConsoleLogger` from `@kadr/shared` (shared by api and worker); Fastify's built-in logger is off.
 - Manual DI in `src/container/`: `infrastructure.container.ts`, `<feature>.container.ts` (one module: its repositories, use cases, guards, routes), `app.container.ts` (all modules + `routes` list). A repository another module needs is returned by its owner's container, like a guard.
 - Mappers (`mappers/<name>.mapper.ts`) export one object `<name>Mapper` with plain methods for two jobs:
   - DB row -> entity (`galleryMapper.toEntity(row)`), used only by `drizzle-*.repository.ts`;
@@ -233,20 +231,25 @@ export function initGalleryContainer(
 
 ### 4.9 Database
 
-- Drizzle and `pg` are used only in `src/db/`, `tables/*.table.ts`, `drizzle-*.repository.ts` and row -> entity mappers.
-- Tables live in the module that owns them: `src/modules/<feature>/tables/<name>.table.ts`, one file per table; exports use the `Table` suffix (`galleriesTable`, `galleryMediaTable`). `drizzle.config.ts` collects them with the glob `./src/modules/*/tables/*.table.ts`.
-- A module may import another module's table only to declare a foreign key (e.g. `galleriesTable.userId` → `usersTable`), never its repositories or use cases.
-- Columns with a fixed set of values (statuses, types) are Postgres enums: `pgEnum('<name>', pgEnumValues(Dictionary))`, where the dictionary is a `const ... as const` from `@kadr/shared` and `pgEnumValues` lives in `src/db/pg-enum-values.ts`. The enum is exported from the table file with the `Enum` suffix (`galleryStatusEnum`). Never `text().$type<...>()` for such columns.
-- Migrations are shared for the whole database in `src/db/migrations/`. Migrations are generated with `drizzle-kit` and committed. Never use `drizzle-kit push`.
+- The schema of the single database is shared by api and worker and lives in `@kadr/db` (`packages/db`): `DbProvider`, `UnitOfWork`, tx context, helpers, tables and migrations. Apps import all of it from `@kadr/db`.
+- `pg` is used only inside `@kadr/db`. In apps, Drizzle is used only in `drizzle-*.repository.ts` and row -> entity mappers.
+- Tables live in `packages/db/src/tables/<domain>/<name>.table.ts` (`auth/`, `media/`, `gallery/`, `jobs/`), one file per table, all exported from `packages/db/src/index.ts`; exports use the `Table` suffix (`galleriesTable`, `galleryMediaTable`). `packages/db/drizzle.config.ts` collects them with the glob `./src/tables/*/*.table.ts`.
+- Repositories, entities and mappers stay in the app module that owns the data; `@kadr/db` holds no business logic.
+- Media files shared by galleries and the portfolio live in `src/common/media/` (`Media` entity, `MediaRepository` port, Drizzle implementation created in `infrastructure.container.ts`). Feature tables reference `media` by foreign key, feature repositories may read it through joins, and every write to `media` goes through `MediaRepository`.
+- Columns with a fixed set of values (statuses, types) are Postgres enums: `pgEnum('<name>', pgEnumValues(Dictionary))`, where the dictionary is a `const ... as const` from `@kadr/shared` and `pgEnumValues` lives in `packages/db/src/pg-enum-values.ts`. The enum is exported from the table file with the `Enum` suffix (`galleryStatusEnum`). Never `text().$type<...>()` for such columns.
+- Migrations are shared for the whole database in `packages/db/src/migrations/`. Migrations are generated with `drizzle-kit` and committed. Never use `drizzle-kit push`.
 - No `BaseRepository`.
+- Every repository method takes exactly one parameter, `input: <Method>Input`, even when it carries a single field (`findById(input: FindByIdInput)`, `createMany(input: CreateManyInput)`). Never positional parameters, never `Data` / `Filter` names.
+- `<Method>Input` interfaces are short (`CountInGalleryInput`, not `GalleryMediaCountInGalleryInput`) and declared in the port file (`<name>.repository.ts`) next to the port. A record inside `createMany` input is `New<Entity>` (`NewMedia`, `NewJob`), passed as `items`.
+- One repository method per kind of write: partial updates go through a single `update(input: UpdateInput)` with optional fields, not separate methods with the same body.
 - Entities (`entities/*.entity.ts`) are business models with zero ORM imports.
 - Every method of a `drizzle-<name>.repository.ts` returns its result through the row -> entity mapper. Never return a Drizzle row typed as an entity: TypeScript accepts it, but all extra columns (e.g. `passwordHash`) travel along at runtime.
 - Row types (`typeof table.$inferSelect`) are used only in `drizzle-*.repository.ts` and in row -> entity mappers.
-- Database access goes through `DbProvider` (`src/db/db.provider.ts`); repositories always query via `dbProvider.current()`, which returns the active transaction or the pool.
-- Transactions via `UnitOfWork` (`src/db/unit-of-work.ts`) on top of `AsyncLocalStorage` (`src/db/tx-context.ts`). Repositories never receive a transaction as a parameter.
+- Database access goes through `DbProvider` (`@kadr/db`); repositories always query via `dbProvider.current()`, which returns the active transaction or the pool.
+- Transactions via `UnitOfWork` on top of `AsyncLocalStorage` (`AsyncTxContext`), both from `@kadr/db`. Repositories never receive a transaction as a parameter.
 - A nested `unitOfWork.run` joins the outer transaction (no savepoints): if anything inside fails, everything rolls back.
 - Only database queries go inside `unitOfWork.run`; side effects that cannot be rolled back (file storage, emails) run after it succeeds.
-- Postgres constraint errors are detected with helpers from `src/db/pg-errors.ts` (e.g. `isUniqueViolation`), not by parsing messages.
+- Postgres constraint errors are detected with helpers in `@kadr/db` (e.g. `isUniqueViolation`), not by parsing messages.
 - The `pg` pool MUST have an `error` listener, otherwise a dropped idle connection crashes the process.
 
 ### 4.10 Errors & Validation
@@ -268,6 +271,8 @@ export function initGalleryContainer(
 ### 4.11 Files
 
 - Photos are uploaded directly to object storage via presigned URLs; file bodies never go through the API.
+- The `FileStorage` port and its `S3FileStorage` implementation live in `@kadr/storage` (`packages/storage`), shared by api and worker. The layout of storage keys (`media-storage-keys.ts`) stays in api; the worker receives ready keys in job payloads.
+- Every media item has its own folder: `users/<userId>/<area>/<areaId>/<mediaId>/` with fixed file names (`original.<ext>`, `preview.webp`). The database stores only the original key (`media.storage_key`); every other file is derived from it (`mediaStorageKeys.preview(storageKey)`). Deleting a media item deletes its folder (`fileStorage.deletePrefix`).
 - Clients see generated previews; originals are served only for downloads.
 
 ---
@@ -334,7 +339,7 @@ src/
 
 1. `pnpm typecheck` — 0 errors across all packages.
 2. `pnpm lint` — 0 ESLint errors/warnings (`eslint.config.ts`: `strictTypeChecked`, `stylisticTypeChecked`, `vue/flat/recommended`). `.astro` files are not linted.
-3. Respect ESLint complexity limits: `max-lines-per-function: 60`, `max-params: 4`, `complexity: 10`, `max-depth: 3`, `max-statements: 15`, `max-nested-callbacks: 3`. Decompose code instead of disabling rules.
+3. Respect ESLint complexity limits: `max-lines-per-function: 60`, at most 4 parameters per function (class constructors are exempt), `complexity: 10`, `max-depth: 3`, `max-statements: 15`, `max-nested-callbacks: 3`. Decompose code instead of disabling rules.
 4. `pnpm format:check` — passes.
 5. Verify behaviour empirically (run the app or the endpoint), not only by reading code.
 6. No comments, no inline SVG, no `enum`, no unexplained magic values.

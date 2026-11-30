@@ -61,11 +61,18 @@ export interface MediaUploadTargetDto {
   uploadUrl: string;
 }
 
+export interface MediaOriginalDto {
+  url: string;
+}
+
 export interface AdminGalleryMediaDto {
   id: string;
   originalName: string;
   status: MediaStatus;
   position: number;
+  width: number | null;
+  height: number | null;
+  previewUrl: string | null;
   isCover: boolean;
   likedAt: string | null;
   createdAt: string;

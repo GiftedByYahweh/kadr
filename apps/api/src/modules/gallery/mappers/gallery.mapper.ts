@@ -9,7 +9,7 @@ import type {
   GalleryCounts,
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
-import type { galleriesTable } from '../tables/galleries.table.ts';
+import type { galleriesTable } from '@kadr/db';
 
 type GalleryRow = typeof galleriesTable.$inferSelect;
 
@@ -17,6 +17,7 @@ interface GalleryWithStatsRow {
   gallery: GalleryRow;
   mediaCount: number;
   likedCount: number;
+  coverStorageKey: string | null;
 }
 
 export const galleryMapper = {
@@ -43,10 +44,14 @@ export const galleryMapper = {
       ...gallery,
       mediaCount: row.mediaCount,
       likedCount: row.likedCount,
+      coverStorageKey: row.coverStorageKey,
     };
   },
 
-  toAdminListItemDto(gallery: GalleryWithStats): AdminGalleryListItemDto {
+  toAdminListItemDto(
+    gallery: GalleryWithStats,
+    coverUrl: string | null,
+  ): AdminGalleryListItemDto {
     return {
       id: gallery.id,
       title: gallery.title,
@@ -59,15 +64,19 @@ export const galleryMapper = {
       selectionSubmittedAt: toIsoOrNull(gallery.selectionSubmittedAt),
       mediaCount: gallery.mediaCount,
       likedCount: gallery.likedCount,
-      coverUrl: null,
+      coverUrl,
     };
   },
 
-  toAdminDto(gallery: GalleryWithStats, galleryUrl: string): AdminGalleryDto {
-    const listItem = galleryMapper.toAdminListItemDto(gallery);
+  toAdminDto(
+    gallery: GalleryWithStats,
+    shareUrl: string,
+    coverUrl: string | null,
+  ): AdminGalleryDto {
+    const listItem = galleryMapper.toAdminListItemDto(gallery, coverUrl);
     return {
       ...listItem,
-      shareUrl: `${galleryUrl}/${gallery.shareToken}`,
+      shareUrl,
     };
   },
 

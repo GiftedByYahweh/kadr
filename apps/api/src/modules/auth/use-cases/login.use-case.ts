@@ -37,7 +37,7 @@ export class LoginUseCase implements UseCase<LoginInput, LoginOutput> {
   }
 
   async execute(input: LoginInput): Promise<LoginOutput> {
-    const user = await this.userRepository.findByEmail(input.email);
+    const user = await this.userRepository.findByEmail({ email: input.email });
     if (!user) {
       const dummyHash = await this.dummyPasswordHash;
       await this.passwordHasher.verify(input.password, dummyHash);

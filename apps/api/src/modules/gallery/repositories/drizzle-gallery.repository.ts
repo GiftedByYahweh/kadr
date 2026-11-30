@@ -1,45 +1,54 @@
 import { MediaStatus } from '@kadr/shared';
 import { and, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import {
+  type DbProvider,
+  firstRowOrThrow,
+  galleriesTable,
+  galleryMediaTable,
+  mediaTable,
+} from '@kadr/db';
 import type {
   Gallery,
   GalleryCounts,
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
-import { galleriesTable } from '../tables/galleries.table.ts';
-import { galleryMediaTable } from '../tables/gallery-media.table.ts';
 import type {
-  CreateGalleryData,
-  GalleryListFilter,
+  CountActiveAndTrashedInput,
+  CreateInput,
+  DeleteInput,
+  FindMediaIdsInput,
+  FindOwnedWithStatsInput,
+  ListWithStatsInput,
   GalleryRepository,
-  UpdateGalleryData,
-  UpdateGalleryTrashData,
+  UpdateInput,
+  UpdateShareTokenInput,
 } from './gallery.repository.ts';
 
 export class DrizzleGalleryRepository implements GalleryRepository {
   constructor(private readonly db: DbProvider) {}
 
   async findOwnedWithStats(
-    id: string,
-    userId: string,
+    input: FindOwnedWithStatsInput,
   ): Promise<GalleryWithStats | null> {
     const rows = await this.selectWithStats().where(
-      and(eq(galleriesTable.id, id), eq(galleriesTable.userId, userId)),
+      and(
+        eq(galleriesTable.id, input.id),
+        eq(galleriesTable.userId, input.userId),
+      ),
     );
     const row = rows[0];
     if (!row) return null;
     return galleryMapper.toEntityWithStats(row);
   }
 
-  async listWithStats(filter: GalleryListFilter): Promise<GalleryWithStats[]> {
-    const titleMatches = filter.search
-      ? DrizzleGalleryRepository.titleContains(filter.search)
+  async listWithStats(input: ListWithStatsInput): Promise<GalleryWithStats[]> {
+    const titleMatches = input.search
+      ? DrizzleGalleryRepository.titleContains(input.search)
       : undefined;
     const conditions = and(
-      eq(galleriesTable.userId, filter.userId),
-      filter.trashed
+      eq(galleriesTable.userId, input.userId),
+      input.trashed
         ? isNotNull(galleriesTable.trashedAt)
         : isNull(galleriesTable.trashedAt),
       titleMatches,
@@ -47,12 +56,14 @@ export class DrizzleGalleryRepository implements GalleryRepository {
     const rows = await this.selectWithStats()
       .where(conditions)
       .orderBy(desc(galleriesTable.createdAt), desc(galleriesTable.id))
-      .limit(filter.limit)
-      .offset(filter.offset);
+      .limit(input.limit)
+      .offset(input.offset);
     return rows.map((row) => galleryMapper.toEntityWithStats(row));
   }
 
-  async countActiveAndTrashed(userId: string): Promise<GalleryCounts> {
+  async countActiveAndTrashed(
+    input: CountActiveAndTrashedInput,
+  ): Promise<GalleryCounts> {
     const rows = await this.db
       .current()
       .select({
@@ -66,48 +77,50 @@ export class DrizzleGalleryRepository implements GalleryRepository {
           ),
       })
       .from(galleriesTable)
-      .where(eq(galleriesTable.userId, userId));
+      .where(eq(galleriesTable.userId, input.userId));
     return firstRowOrThrow(rows);
   }
 
-  async create(data: CreateGalleryData): Promise<Gallery> {
+  async create(input: CreateInput): Promise<Gallery> {
     const rows = await this.db
       .current()
       .insert(galleriesTable)
-      .values(data)
+      .values(input)
       .returning();
     return galleryMapper.toEntity(firstRowOrThrow(rows));
   }
 
-  async update(id: string, data: UpdateGalleryData): Promise<void> {
+  async update(input: UpdateInput): Promise<void> {
+    const { id, ...changes } = input;
     await this.db
       .current()
       .update(galleriesTable)
-      .set(data)
+      .set(changes)
       .where(eq(galleriesTable.id, id));
   }
 
-  async updateShareToken(id: string, shareToken: string): Promise<void> {
+  async updateShareToken(input: UpdateShareTokenInput): Promise<void> {
     await this.db
       .current()
       .update(galleriesTable)
-      .set({ shareToken })
-      .where(eq(galleriesTable.id, id));
+      .set({ shareToken: input.shareToken })
+      .where(eq(galleriesTable.id, input.id));
   }
 
-  async updateTrash(id: string, data: UpdateGalleryTrashData): Promise<void> {
-    await this.db
+  async findMediaIds(input: FindMediaIdsInput): Promise<string[]> {
+    const rows = await this.db
       .current()
-      .update(galleriesTable)
-      .set(data)
-      .where(eq(galleriesTable.id, id));
+      .select({ mediaId: galleryMediaTable.mediaId })
+      .from(galleryMediaTable)
+      .where(eq(galleryMediaTable.galleryId, input.id));
+    return rows.map((row) => row.mediaId);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(input: DeleteInput): Promise<void> {
     await this.db
       .current()
       .delete(galleriesTable)
-      .where(eq(galleriesTable.id, id));
+      .where(eq(galleriesTable.id, input.id));
   }
 
   private selectWithStats() {
@@ -116,22 +129,36 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .select({
         gallery: galleriesTable,
         mediaCount: DrizzleGalleryRepository.countMediaWhere(
-          eq(galleryMediaTable.status, MediaStatus.READY),
+          eq(mediaTable.status, MediaStatus.READY),
         ),
         likedCount: DrizzleGalleryRepository.countMediaWhere(
           and(
-            eq(galleryMediaTable.status, MediaStatus.READY),
+            eq(mediaTable.status, MediaStatus.READY),
             isNotNull(galleryMediaTable.likedAt),
           ),
         ),
+        coverStorageKey: DrizzleGalleryRepository.coverStorageKey(),
       })
       .from(galleriesTable)
       .leftJoin(
         galleryMediaTable,
         eq(galleryMediaTable.galleryId, galleriesTable.id),
       )
+      .leftJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .groupBy(galleriesTable.id)
       .$dynamic();
+  }
+
+  private static coverStorageKey() {
+    return sql<string | null>`(
+      select ${mediaTable.storageKey}
+      from ${galleryMediaTable}
+      join ${mediaTable} on ${mediaTable.id} = ${galleryMediaTable.mediaId}
+      where ${galleryMediaTable.galleryId} = ${galleriesTable.id}
+        and ${mediaTable.status} = ${MediaStatus.READY}
+      order by ${galleryMediaTable.isCover} desc, ${galleryMediaTable.position}, ${galleryMediaTable.id}
+      limit 1
+    )`;
   }
 
   private static countMediaWhere(condition: SQL | undefined) {

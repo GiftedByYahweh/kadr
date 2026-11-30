@@ -1,7 +1,7 @@
 import { HttpStatusCode } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { PasswordHasher } from '@common/hashing/password-hasher.ts';
-import type { UnitOfWork } from '@db/unit-of-work.ts';
+import type { UnitOfWork } from '@kadr/db';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { SessionRepository } from '../repositories/session.repository.ts';
 import type { UserRepository } from '../repositories/user.repository.ts';
@@ -23,13 +23,16 @@ export class SetUserPasswordUseCase implements UseCase<
   ) {}
 
   async execute(input: SetUserPasswordInput): Promise<void> {
-    const user = await this.userRepository.findByEmail(input.email);
+    const user = await this.userRepository.findByEmail({ email: input.email });
     if (!user) throw new AppError(HttpStatusCode.NOT_FOUND, 'User not found');
 
     const passwordHash = await this.passwordHasher.hash(input.password);
     await this.uow.run(async () => {
-      await this.userRepository.updatePasswordHash(user.id, passwordHash);
-      await this.sessionRepository.deleteByUserId(user.id);
+      await this.userRepository.updatePasswordHash({
+        id: user.id,
+        passwordHash,
+      });
+      await this.sessionRepository.deleteByUserId({ userId: user.id });
     });
   }
 }

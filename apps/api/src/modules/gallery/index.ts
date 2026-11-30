@@ -3,13 +3,8 @@ export type {
   GalleryCounts,
   GalleryWithStats,
 } from './entities/gallery.entity.ts';
-export type {
-  CreateGalleryData,
-  GalleryListFilter,
-  GalleryRepository,
-  UpdateGalleryData,
-  UpdateGalleryTrashData,
-} from './repositories/gallery.repository.ts';
+export type { GalleryRepository } from './repositories/gallery.repository.ts';
+export type { GalleryMediaRepository } from './repositories/gallery-media.repository.ts';
 export { DrizzleGalleryRepository } from './repositories/drizzle-gallery.repository.ts';
 export { DrizzleGalleryMediaRepository } from './repositories/drizzle-gallery-media.repository.ts';
 export { ListGalleriesUseCase } from './use-cases/list-galleries.use-case.ts';
@@ -30,11 +25,28 @@ export { RestoreGalleryUseCase } from './use-cases/restore-gallery.use-case.ts';
 export type { RestoreGalleryInput } from './use-cases/restore-gallery.use-case.ts';
 export { DeleteGalleryUseCase } from './use-cases/delete-gallery.use-case.ts';
 export type { DeleteGalleryInput } from './use-cases/delete-gallery.use-case.ts';
+export { CreateGalleryMediaUseCase } from './use-cases/create-gallery-media.use-case.ts';
+export type {
+  CreatedGalleryMedia,
+  CreateGalleryMediaInput,
+} from './use-cases/create-gallery-media.use-case.ts';
 export { StartMediaUploadsUseCase } from './use-cases/start-media-uploads.use-case.ts';
 export type {
   StartMediaUploadsFile,
   StartMediaUploadsInput,
 } from './use-cases/start-media-uploads.use-case.ts';
+export { QueueMediaPreviewsUseCase } from './use-cases/queue-media-previews.use-case.ts';
+export type { QueueMediaPreviewsInput } from './use-cases/queue-media-previews.use-case.ts';
+export { GetMediaOriginalUseCase } from './use-cases/get-media-original.use-case.ts';
+export type { GetMediaOriginalInput } from './use-cases/get-media-original.use-case.ts';
+export { DeleteGalleryMediaUseCase } from './use-cases/delete-gallery-media.use-case.ts';
+export type { DeleteGalleryMediaInput } from './use-cases/delete-gallery-media.use-case.ts';
+export { MoveGalleryMediaUseCase } from './use-cases/move-gallery-media.use-case.ts';
+export type { MoveGalleryMediaInput } from './use-cases/move-gallery-media.use-case.ts';
+export { SetGalleryCoverUseCase } from './use-cases/set-gallery-cover.use-case.ts';
+export type { SetGalleryCoverInput } from './use-cases/set-gallery-cover.use-case.ts';
+export { ListGalleryMediaUseCase } from './use-cases/list-gallery-media.use-case.ts';
+export type { ListGalleryMediaInput } from './use-cases/list-gallery-media.use-case.ts';
 export { ConfirmMediaUploadsUseCase } from './use-cases/confirm-media-uploads.use-case.ts';
 export type { ConfirmMediaUploadsInput } from './use-cases/confirm-media-uploads.use-case.ts';
 export { galleryRoutes } from './routes/gallery.routes.ts';

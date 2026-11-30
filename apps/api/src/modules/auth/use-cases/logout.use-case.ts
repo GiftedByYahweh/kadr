@@ -9,6 +9,6 @@ export class LogoutUseCase implements UseCase<LogoutInput, void> {
   constructor(private readonly sessionRepository: SessionRepository) {}
 
   async execute(input: LogoutInput): Promise<void> {
-    await this.sessionRepository.deleteById(input.sessionId);
+    await this.sessionRepository.deleteById({ id: input.sessionId });
   }
 }

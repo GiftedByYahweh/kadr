@@ -1,56 +1,58 @@
 import { eq } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import { type DbProvider, firstRowOrThrow, sessionsTable } from '@kadr/db';
 import type { Session } from '../entities/session.entity.ts';
 import { sessionMapper } from '../mappers/session.mapper.ts';
-import { sessionsTable } from '../tables/sessions.table.ts';
 import type {
-  CreateSessionData,
+  CreateInput,
+  DeleteByIdInput,
+  DeleteByUserIdInput,
+  FindByTokenHashInput,
   SessionRepository,
+  UpdateExpiresAtInput,
 } from './session.repository.ts';
 
 export class DrizzleSessionRepository implements SessionRepository {
   constructor(private readonly db: DbProvider) {}
 
-  async findByTokenHash(tokenHash: string): Promise<Session | null> {
+  async findByTokenHash(input: FindByTokenHashInput): Promise<Session | null> {
     const rows = await this.db
       .current()
       .select()
       .from(sessionsTable)
-      .where(eq(sessionsTable.tokenHash, tokenHash));
+      .where(eq(sessionsTable.tokenHash, input.tokenHash));
     const row = rows[0];
     if (!row) return null;
     return sessionMapper.toEntity(row);
   }
 
-  async create(data: CreateSessionData): Promise<Session> {
+  async create(input: CreateInput): Promise<Session> {
     const rows = await this.db
       .current()
       .insert(sessionsTable)
-      .values(data)
+      .values(input)
       .returning();
     return sessionMapper.toEntity(firstRowOrThrow(rows));
   }
 
-  async updateExpiresAt(id: string, expiresAt: Date): Promise<void> {
+  async updateExpiresAt(input: UpdateExpiresAtInput): Promise<void> {
     await this.db
       .current()
       .update(sessionsTable)
-      .set({ expiresAt })
-      .where(eq(sessionsTable.id, id));
+      .set({ expiresAt: input.expiresAt })
+      .where(eq(sessionsTable.id, input.id));
   }
 
-  async deleteById(id: string): Promise<void> {
+  async deleteById(input: DeleteByIdInput): Promise<void> {
     await this.db
       .current()
       .delete(sessionsTable)
-      .where(eq(sessionsTable.id, id));
+      .where(eq(sessionsTable.id, input.id));
   }
 
-  async deleteByUserId(userId: string): Promise<void> {
+  async deleteByUserId(input: DeleteByUserIdInput): Promise<void> {
     await this.db
       .current()
       .delete(sessionsTable)
-      .where(eq(sessionsTable.userId, userId));
+      .where(eq(sessionsTable.userId, input.userId));
   }
 }
