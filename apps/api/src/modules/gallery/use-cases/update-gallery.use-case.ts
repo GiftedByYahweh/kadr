@@ -5,6 +5,7 @@ import {
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -49,6 +50,10 @@ export class UpdateGalleryUseCase implements UseCase<
       userId: input.userId,
     });
     if (!updated) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
-    return galleryMapper.toAdminDto(updated, this.galleryUrl);
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      updated.shareToken,
+    );
+    return galleryMapper.toAdminDto(updated, shareUrl, null);
   }
 }

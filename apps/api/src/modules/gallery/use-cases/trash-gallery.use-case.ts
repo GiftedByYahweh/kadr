@@ -1,6 +1,7 @@
 import { DomainErrorCode, type AdminGalleryDto } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -35,12 +36,17 @@ export class TrashGalleryUseCase implements UseCase<
       expiresAt: gallery.expiresAt,
     });
 
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      gallery.shareToken,
+    );
     return galleryMapper.toAdminDto(
       {
         ...gallery,
         trashedAt,
       },
-      this.galleryUrl,
+      shareUrl,
+      null,
     );
   }
 }

@@ -5,6 +5,7 @@ import {
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -28,8 +29,12 @@ export class RestoreGalleryUseCase implements UseCase<
       userId: input.userId,
     });
     if (!gallery) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      gallery.shareToken,
+    );
     if (gallery.trashedAt === null) {
-      return galleryMapper.toAdminDto(gallery, this.galleryUrl);
+      return galleryMapper.toAdminDto(gallery, shareUrl, null);
     }
 
     const isExpired = gallery.expiresAt && gallery.expiresAt <= new Date();
@@ -54,7 +59,8 @@ export class RestoreGalleryUseCase implements UseCase<
         trashedAt: null,
         expiresAt,
       },
-      this.galleryUrl,
+      shareUrl,
+      null,
     );
   }
 }

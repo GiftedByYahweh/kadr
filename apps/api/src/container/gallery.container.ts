@@ -77,6 +77,24 @@ function initMediaUseCases(
   };
 }
 
+function initReadUseCases(
+  config: AppConfig,
+  infrastructure: InfrastructureContainer,
+  galleryRepository: GalleryRepository,
+) {
+  const listGalleries = new ListGalleriesUseCase(
+    galleryRepository,
+    infrastructure.fileStorage,
+  );
+  const countGalleries = new CountGalleriesUseCase(galleryRepository);
+  const getGallery = new GetGalleryUseCase(
+    galleryRepository,
+    config.gallery.url,
+    infrastructure.fileStorage,
+  );
+  return { listGalleries, countGalleries, getGallery };
+}
+
 function initTrashUseCases(
   config: AppConfig,
   infrastructure: InfrastructureContainer,
@@ -108,11 +126,10 @@ export function initGalleryContainer(
     infrastructure.dbProvider,
   );
 
-  const listGalleries = new ListGalleriesUseCase(galleryRepository);
-  const countGalleries = new CountGalleriesUseCase(galleryRepository);
-  const getGallery = new GetGalleryUseCase(
+  const { listGalleries, countGalleries, getGallery } = initReadUseCases(
+    config,
+    infrastructure,
     galleryRepository,
-    config.gallery.url,
   );
   const createGallery = new CreateGalleryUseCase(
     galleryRepository,

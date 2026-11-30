@@ -7,6 +7,7 @@ import { AppError } from '@common/error/app.error.ts';
 import type { TokenService } from '@common/tokens/token-service.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryWithStats } from '../entities/gallery.entity.ts';
+import { galleryService } from '../gallery.service.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -43,7 +44,12 @@ export class CreateGalleryUseCase implements UseCase<
       ...created,
       mediaCount: 0,
       likedCount: 0,
+      coverPreviewKey: null,
     };
-    return galleryMapper.toAdminDto(gallery, this.galleryUrl);
+    const shareUrl = galleryService.shareUrl(
+      this.galleryUrl,
+      gallery.shareToken,
+    );
+    return galleryMapper.toAdminDto(gallery, shareUrl, null);
   }
 }

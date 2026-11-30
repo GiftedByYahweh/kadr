@@ -137,6 +137,7 @@ export class DrizzleGalleryRepository implements GalleryRepository {
             isNotNull(galleryMediaTable.likedAt),
           ),
         ),
+        coverPreviewKey: DrizzleGalleryRepository.coverPreviewKey(),
       })
       .from(galleriesTable)
       .leftJoin(
@@ -146,6 +147,18 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .leftJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .groupBy(galleriesTable.id)
       .$dynamic();
+  }
+
+  private static coverPreviewKey() {
+    return sql<string | null>`(
+      select ${mediaTable.previewKey}
+      from ${galleryMediaTable}
+      join ${mediaTable} on ${mediaTable.id} = ${galleryMediaTable.mediaId}
+      where ${galleryMediaTable.galleryId} = ${galleriesTable.id}
+        and ${mediaTable.status} = ${MediaStatus.READY}
+      order by ${galleryMediaTable.isCover} desc, ${galleryMediaTable.position}, ${galleryMediaTable.id}
+      limit 1
+    )`;
   }
 
   private static countMediaWhere(condition: SQL | undefined) {
