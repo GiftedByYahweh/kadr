@@ -10,7 +10,6 @@ export const mediaMapper = {
       userId: row.userId,
       originalName: row.originalName,
       storageKey: row.storageKey,
-      previewKey: row.previewKey,
       status: row.status,
       contentType: row.contentType,
       sizeBytes: row.sizeBytes,

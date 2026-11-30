@@ -46,7 +46,16 @@ export default defineConfig(
         'error',
         { max: 60, skipBlankLines: true, skipComments: true },
       ],
-      'max-params': ['error', 4],
+      'max-params': 'off',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ":function[params.length>4]:not(MethodDefinition[kind='constructor'] > FunctionExpression)",
+          message:
+            'Functions take at most 4 parameters; class constructors are exempt.',
+        },
+      ],
       'max-nested-callbacks': ['error', 3],
       'max-statements': ['error', 15],
     },

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, max } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, max, sql } from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
@@ -17,6 +17,7 @@ import type {
   FindLastPositionInput,
   GalleryMediaRepository,
   ListInGalleryInput,
+  MoveAfterInput,
   UpdateInput,
 } from './gallery-media.repository.ts';
 
@@ -108,6 +109,34 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
           inArray(galleryMediaTable.id, input.ids),
         ),
       );
+  }
+
+  async moveAfter(input: MoveAfterInput): Promise<void> {
+    await this.db.current().execute(sql`
+      with anchor as (
+        select position, id from gallery_media where id = ${input.afterId}::uuid
+      ),
+      ordered as (
+        select
+          gm.id,
+          row_number() over (
+            order by
+              case when gm.id = ${input.id}::uuid
+                then coalesce((select position from anchor), -1)
+                else gm.position end,
+              case when gm.id = ${input.id}::uuid
+                then coalesce((select id from anchor), gm.id)
+                else gm.id end,
+              case when gm.id = ${input.id}::uuid then 1 else 0 end
+          ) - 1 as new_position
+        from gallery_media gm
+        where gm.gallery_id = ${input.galleryId}::uuid
+      )
+      update gallery_media gm
+      set position = ordered.new_position
+      from ordered
+      where gm.id = ordered.id and gm.position <> ordered.new_position
+    `);
   }
 
   async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {

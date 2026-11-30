@@ -8,6 +8,7 @@ import {
 import type { FileStorage } from '@kadr/storage';
 import { AppError } from '@common/error/app.error.ts';
 import { mediaCursorCodec } from '@common/cursor-pagination/media-cursor.codec.ts';
+import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
 import { keysetPage } from '@common/cursor-pagination/keyset-page.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
@@ -66,10 +67,10 @@ export class ListGalleryMediaUseCase implements UseCase<
   }
 
   private async signPreview(galleryMedia: GalleryMedia) {
-    const { status, previewKey } = galleryMedia.media;
-    if (status !== MediaStatus.READY || previewKey === null) return null;
+    const { status, storageKey } = galleryMedia.media;
+    if (status !== MediaStatus.READY) return null;
     return this.fileStorage.presignDownload({
-      key: previewKey,
+      key: mediaStorageKeys.preview(storageKey),
       downloadFileName: null,
     });
   }

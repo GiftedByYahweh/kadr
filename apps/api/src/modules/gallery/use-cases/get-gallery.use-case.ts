@@ -4,6 +4,7 @@ import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryWithStats } from '../entities/gallery.entity.ts';
 import { galleryService } from '../gallery.service.ts';
+import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -37,9 +38,9 @@ export class GetGalleryUseCase implements UseCase<
   }
 
   private async signCover(gallery: GalleryWithStats) {
-    if (gallery.coverPreviewKey === null) return null;
+    if (gallery.coverStorageKey === null) return null;
     return this.fileStorage.presignDownload({
-      key: gallery.coverPreviewKey,
+      key: mediaStorageKeys.preview(gallery.coverStorageKey),
       downloadFileName: null,
     });
   }

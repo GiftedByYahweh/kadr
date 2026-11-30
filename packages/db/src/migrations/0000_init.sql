@@ -60,7 +60,6 @@ CREATE TABLE "media" (
 	"user_id" uuid NOT NULL,
 	"original_name" text NOT NULL,
 	"storage_key" text NOT NULL,
-	"preview_key" text,
 	"status" "media_status" NOT NULL,
 	"content_type" text NOT NULL,
 	"size_bytes" bigint NOT NULL,

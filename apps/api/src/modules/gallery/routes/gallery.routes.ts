@@ -10,6 +10,8 @@ import type { CountGalleriesUseCase } from '../use-cases/count-galleries.use-cas
 import type { CreateGalleryUseCase } from '../use-cases/create-gallery.use-case.ts';
 import type { DeleteGalleryUseCase } from '../use-cases/delete-gallery.use-case.ts';
 import type { GetMediaOriginalUseCase } from '../use-cases/get-media-original.use-case.ts';
+import type { DeleteGalleryMediaUseCase } from '../use-cases/delete-gallery-media.use-case.ts';
+import type { MoveGalleryMediaUseCase } from '../use-cases/move-gallery-media.use-case.ts';
 import type { SetGalleryCoverUseCase } from '../use-cases/set-gallery-cover.use-case.ts';
 import type { ListGalleryMediaUseCase } from '../use-cases/list-gallery-media.use-case.ts';
 import type { GetGalleryUseCase } from '../use-cases/get-gallery.use-case.ts';
@@ -36,6 +38,8 @@ export interface GalleryRoutesOptions {
   listGalleryMedia: ListGalleryMediaUseCase;
   getMediaOriginal: GetMediaOriginalUseCase;
   setGalleryCover: SetGalleryCoverUseCase;
+  deleteGalleryMedia: DeleteGalleryMediaUseCase;
+  moveGalleryMedia: MoveGalleryMediaUseCase;
   authGuard: AuthGuard;
 }
 
@@ -53,7 +57,8 @@ export function galleryRoutes(
     registerTrashRoutes(server, options, guard);
     registerUploadRoutes(server, options, guard);
     registerMediaRoutes(server, options, guard);
-    registerCoverRoutes(server, options, guard);
+    registerMediaEditRoutes(server, options, guard);
+    registerMediaOrderRoutes(server, options, guard);
     done();
   };
 }
@@ -259,7 +264,7 @@ function registerMediaRoutes(
   );
 }
 
-function registerCoverRoutes(
+function registerMediaEditRoutes(
   server: GalleryServer,
   options: GalleryRoutesOptions,
   guard: Guard,
@@ -272,6 +277,40 @@ function registerCoverRoutes(
       await options.setGalleryCover.execute({
         galleryId: request.params.id,
         galleryMediaId: request.body.mediaId,
+        userId: auth.userId,
+      });
+      return null;
+    },
+  );
+  server.delete(
+    AdminApiRoutes.galleries.media,
+    { onRequest: guard, schema: galleryRouteSchemas.deleteMedia },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      await options.deleteGalleryMedia.execute({
+        galleryId: request.params.id,
+        galleryMediaIds: request.body.mediaIds,
+        userId: auth.userId,
+      });
+      return null;
+    },
+  );
+}
+
+function registerMediaOrderRoutes(
+  server: GalleryServer,
+  options: GalleryRoutesOptions,
+  guard: Guard,
+) {
+  server.patch(
+    AdminApiRoutes.galleries.mediaPosition,
+    { onRequest: guard, schema: galleryRouteSchemas.moveMedia },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      await options.moveGalleryMedia.execute({
+        galleryId: request.params.id,
+        galleryMediaId: request.params.mediaId,
+        afterGalleryMediaId: request.body.afterMediaId,
         userId: auth.userId,
       });
       return null;

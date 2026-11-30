@@ -5,7 +5,6 @@ export interface Media {
   userId: string;
   originalName: string;
   storageKey: string;
-  previewKey: string | null;
   status: MediaStatus;
   contentType: string;
   sizeBytes: number;

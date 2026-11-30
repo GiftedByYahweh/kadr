@@ -2,6 +2,7 @@ import type { AdminGalleryListPageDto, ListGalleriesQuery } from '@kadr/shared';
 import type { FileStorage } from '@kadr/storage';
 import { pagination } from '@common/utils/pagination.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
+import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryWithStats } from '../entities/gallery.entity.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
@@ -40,9 +41,9 @@ export class ListGalleriesUseCase implements UseCase<
   }
 
   private async signCover(gallery: GalleryWithStats) {
-    if (gallery.coverPreviewKey === null) return null;
+    if (gallery.coverStorageKey === null) return null;
     return this.fileStorage.presignDownload({
-      key: gallery.coverPreviewKey,
+      key: mediaStorageKeys.preview(gallery.coverStorageKey),
       downloadFileName: null,
     });
   }

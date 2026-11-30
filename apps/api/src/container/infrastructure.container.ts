@@ -12,6 +12,7 @@ import type { Logger } from '@kadr/shared';
 import { type FileStorage, S3FileStorage } from '@kadr/storage';
 
 export interface InfrastructureContainer {
+  logger: Logger;
   dbProvider: DbProvider;
   uow: UnitOfWork;
   passwordHasher: PasswordHasher;
@@ -35,6 +36,7 @@ export function initInfrastructure(
   const jobRepository = new DrizzleJobRepository(dbProvider);
 
   return {
+    logger,
     dbProvider,
     uow,
     passwordHasher,

@@ -9,6 +9,7 @@ import {
   GALLERY_MEDIA_PAGE_SIZE_MAX,
   GALLERY_TITLE_MAX_LENGTH,
   MEDIA_NAME_MAX_LENGTH,
+  MEDIA_DELETE_BATCH_MAX,
   MEDIA_UPLOAD_BATCH_MAX,
 } from './constants.ts';
 import { Currency } from './types.ts';
@@ -82,6 +83,14 @@ export const setGalleryCoverRequestSchema = z.object({
   mediaId: z.uuid(),
 });
 
+export const deleteGalleryMediaRequestSchema = z.object({
+  mediaIds: z.array(z.uuid()).min(1).max(MEDIA_DELETE_BATCH_MAX),
+});
+
+export const moveGalleryMediaRequestSchema = z.object({
+  afterMediaId: z.uuid().nullable(),
+});
+
 export const confirmMediaUploadsRequestSchema = z.object({
   mediaIds: z.array(z.uuid()).min(1).max(MEDIA_UPLOAD_BATCH_MAX),
 });
@@ -98,6 +107,12 @@ export type StartMediaUploadsRequest = z.infer<
 >;
 export type SetGalleryCoverRequest = z.infer<
   typeof setGalleryCoverRequestSchema
+>;
+export type DeleteGalleryMediaRequest = z.infer<
+  typeof deleteGalleryMediaRequestSchema
+>;
+export type MoveGalleryMediaRequest = z.infer<
+  typeof moveGalleryMediaRequestSchema
 >;
 export type ConfirmMediaUploadsRequest = z.infer<
   typeof confirmMediaUploadsRequestSchema

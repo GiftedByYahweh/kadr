@@ -272,6 +272,7 @@ export function initGalleryContainer(
 
 - Photos are uploaded directly to object storage via presigned URLs; file bodies never go through the API.
 - The `FileStorage` port and its `S3FileStorage` implementation live in `@kadr/storage` (`packages/storage`), shared by api and worker. The layout of storage keys (`media-storage-keys.ts`) stays in api; the worker receives ready keys in job payloads.
+- Every media item has its own folder: `users/<userId>/<area>/<areaId>/<mediaId>/` with fixed file names (`original.<ext>`, `preview.webp`). The database stores only the original key (`media.storage_key`); every other file is derived from it (`mediaStorageKeys.preview(storageKey)`). Deleting a media item deletes its folder (`fileStorage.deletePrefix`).
 - Clients see generated previews; originals are served only for downloads.
 
 ---
@@ -338,7 +339,7 @@ src/
 
 1. `pnpm typecheck` — 0 errors across all packages.
 2. `pnpm lint` — 0 ESLint errors/warnings (`eslint.config.ts`: `strictTypeChecked`, `stylisticTypeChecked`, `vue/flat/recommended`). `.astro` files are not linted.
-3. Respect ESLint complexity limits: `max-lines-per-function: 60`, `max-params: 4`, `complexity: 10`, `max-depth: 3`, `max-statements: 15`, `max-nested-callbacks: 3`. Decompose code instead of disabling rules.
+3. Respect ESLint complexity limits: `max-lines-per-function: 60`, at most 4 parameters per function (class constructors are exempt), `complexity: 10`, `max-depth: 3`, `max-statements: 15`, `max-nested-callbacks: 3`. Decompose code instead of disabling rules.
 4. `pnpm format:check` — passes.
 5. Verify behaviour empirically (run the app or the endpoint), not only by reading code.
 6. No comments, no inline SVG, no `enum`, no unexplained magic values.

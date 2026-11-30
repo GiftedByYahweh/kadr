@@ -4,18 +4,14 @@ import type {
   NewJob,
   JobRepository,
 } from '@common/jobs/repositories/job.repository.ts';
+import type { Media } from '@common/media/entities/media.entity.ts';
 import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
-import {
-  MediaArea,
-  mediaStorageKeys,
-} from '@common/storage/media-storage-keys.ts';
+import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { UnitOfWork } from '@kadr/db';
 
 export interface QueueMediaPreviewsInput {
-  galleryId: string;
-  userId: string;
-  mediaIds: string[];
+  media: Media[];
 }
 
 export class QueueMediaPreviewsUseCase implements UseCase<
@@ -30,31 +26,27 @@ export class QueueMediaPreviewsUseCase implements UseCase<
 
   execute(input: QueueMediaPreviewsInput) {
     return this.uow.run(async () => {
+      const mediaIds = input.media.map((item) => item.id);
       const processingIds = await this.mediaRepository.updateStatusFrom({
-        ids: input.mediaIds,
+        ids: mediaIds,
         from: MediaStatus.UPLOADING,
         to: MediaStatus.PROCESSING,
       });
       if (processingIds.length === 0) return;
 
-      const jobs = QueueMediaPreviewsUseCase.buildJobs(input, processingIds);
+      const processing = input.media.filter((item) =>
+        processingIds.includes(item.id),
+      );
+      const jobs = QueueMediaPreviewsUseCase.buildJobs(processing);
       await this.jobRepository.createMany({ items: jobs });
     });
   }
 
-  private static buildJobs(
-    input: QueueMediaPreviewsInput,
-    mediaIds: string[],
-  ): NewJob[] {
-    const prefix = mediaStorageKeys.areaPrefix(
-      input.userId,
-      MediaArea.GALLERIES,
-      input.galleryId,
-    );
-    return mediaIds.map((mediaId) => {
+  private static buildJobs(media: Media[]): NewJob[] {
+    return media.map((item) => {
       const payload = {
-        mediaId,
-        previewKey: mediaStorageKeys.preview(prefix, mediaId),
+        mediaId: item.id,
+        previewKey: mediaStorageKeys.preview(item.storageKey),
       };
       return {
         id: randomUUID(),

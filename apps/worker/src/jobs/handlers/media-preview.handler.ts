@@ -44,7 +44,6 @@ export class MediaPreviewHandler implements JobHandler {
     await this.mediaRepository.update({
       id: media.id,
       status: MediaStatus.READY,
-      previewKey: payload.previewKey,
       width: preview.width,
       height: preview.height,
     });

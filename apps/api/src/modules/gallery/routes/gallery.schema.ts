@@ -1,10 +1,12 @@
 import {
   confirmMediaUploadsRequestSchema,
   createGalleryRequestSchema,
+  deleteGalleryMediaRequestSchema,
   deleteGalleryQuerySchema,
   galleryIdParamsSchema,
   galleryMediaParamsSchema,
   listGalleryMediaQuerySchema,
+  moveGalleryMediaRequestSchema,
   listGalleriesQuerySchema,
   restoreGalleryRequestSchema,
   setGalleryCoverRequestSchema,
@@ -33,6 +35,14 @@ export const galleryRouteSchemas = {
   setCover: {
     params: galleryIdParamsSchema,
     body: setGalleryCoverRequestSchema,
+  },
+  deleteMedia: {
+    params: galleryIdParamsSchema,
+    body: deleteGalleryMediaRequestSchema,
+  },
+  moveMedia: {
+    params: galleryMediaParamsSchema,
+    body: moveGalleryMediaRequestSchema,
   },
   mediaOriginal: { params: galleryMediaParamsSchema },
   confirmMediaUploads: {

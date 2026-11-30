@@ -8,6 +8,7 @@ export const GALLERY_MEDIA_MAX = 2000;
 export const GALLERY_MEDIA_PAGE_SIZE_DEFAULT = 20;
 export const GALLERY_MEDIA_PAGE_SIZE_MAX = 100;
 export const MEDIA_UPLOAD_BATCH_MAX = 50;
+export const MEDIA_DELETE_BATCH_MAX = 100;
 export const PENDING_UPLOADS_MAX = 500;
 export const MEDIA_NAME_MAX_LENGTH = 255;
 

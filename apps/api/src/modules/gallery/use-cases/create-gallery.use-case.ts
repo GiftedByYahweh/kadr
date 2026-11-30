@@ -44,7 +44,7 @@ export class CreateGalleryUseCase implements UseCase<
       ...created,
       mediaCount: 0,
       likedCount: 0,
-      coverPreviewKey: null,
+      coverStorageKey: null,
     };
     const shareUrl = galleryService.shareUrl(
       this.galleryUrl,

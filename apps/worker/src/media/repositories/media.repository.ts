@@ -8,7 +8,6 @@ export interface FindByIdInput {
 export interface UpdateInput {
   id: string;
   status?: MediaStatus;
-  previewKey?: string;
   width?: number;
   height?: number;
 }

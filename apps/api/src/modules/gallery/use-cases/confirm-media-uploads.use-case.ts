@@ -3,7 +3,6 @@ import { AppError } from '@common/error/app.error.ts';
 import type { FileStorage } from '@kadr/storage';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
-import type { Gallery } from '../entities/gallery.entity.ts';
 import type { GalleryMediaRepository } from '../repositories/gallery-media.repository.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 import type { QueueMediaPreviewsUseCase } from './queue-media-previews.use-case.ts';
@@ -44,22 +43,18 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
       throw new AppError(DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND);
     }
 
-    await this.confirmUploading(gallery, media);
+    await this.confirmUploading(media);
   }
 
-  private async confirmUploading(gallery: Gallery, media: GalleryMedia[]) {
+  private async confirmUploading(media: GalleryMedia[]) {
     const uploading = media.filter(
       (item) => item.media.status === MediaStatus.UPLOADING,
     );
     if (uploading.length === 0) return;
 
     await Promise.all(uploading.map((item) => this.assertUploaded(item)));
-    const mediaIds = uploading.map((item) => item.media.id);
-    await this.queueMediaPreviews.execute({
-      galleryId: gallery.id,
-      userId: gallery.userId,
-      mediaIds,
-    });
+    const uploaded = uploading.map((item) => item.media);
+    await this.queueMediaPreviews.execute({ media: uploaded });
   }
 
   private async assertUploaded(galleryMedia: GalleryMedia) {

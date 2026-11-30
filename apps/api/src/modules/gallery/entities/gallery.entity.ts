@@ -18,7 +18,7 @@ export interface Gallery {
 export interface GalleryWithStats extends Gallery {
   mediaCount: number;
   likedCount: number;
-  coverPreviewKey: string | null;
+  coverStorageKey: string | null;
 }
 
 export interface GalleryCounts {

@@ -137,7 +137,7 @@ export class DrizzleGalleryRepository implements GalleryRepository {
             isNotNull(galleryMediaTable.likedAt),
           ),
         ),
-        coverPreviewKey: DrizzleGalleryRepository.coverPreviewKey(),
+        coverStorageKey: DrizzleGalleryRepository.coverStorageKey(),
       })
       .from(galleriesTable)
       .leftJoin(
@@ -149,9 +149,9 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .$dynamic();
   }
 
-  private static coverPreviewKey() {
+  private static coverStorageKey() {
     return sql<string | null>`(
-      select ${mediaTable.previewKey}
+      select ${mediaTable.storageKey}
       from ${galleryMediaTable}
       join ${mediaTable} on ${mediaTable.id} = ${galleryMediaTable.mediaId}
       where ${galleryMediaTable.galleryId} = ${galleriesTable.id}

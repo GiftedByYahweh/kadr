@@ -26,7 +26,6 @@ export const mediaTable = pgTable(
       .references(() => usersTable.id, { onDelete: 'cascade' }),
     originalName: text('original_name').notNull(),
     storageKey: text('storage_key').notNull().unique(),
-    previewKey: text('preview_key'),
     status: mediaStatusEnum('status').notNull(),
     contentType: text('content_type').notNull(),
     sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),

@@ -561,12 +561,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "preview_key": {
-          "name": "preview_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "media_status",

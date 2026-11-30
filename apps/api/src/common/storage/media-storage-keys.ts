@@ -6,9 +6,8 @@ export const MediaArea = {
 export type MediaArea = (typeof MediaArea)[keyof typeof MediaArea];
 
 const USERS_FOLDER = 'users';
-const ORIGINALS_FOLDER = 'originals';
-const PREVIEWS_FOLDER = 'previews';
-const PREVIEW_EXTENSION = 'webp';
+const ORIGINAL_FILE_NAME = 'original';
+const PREVIEW_FILE = 'preview.webp';
 
 export const mediaStorageKeys = {
   areaPrefix(userId: string, area: MediaArea, areaId: string) {
@@ -16,10 +15,15 @@ export const mediaStorageKeys = {
   },
 
   original(areaPrefix: string, mediaId: string, extension: string) {
-    return `${areaPrefix}${ORIGINALS_FOLDER}/${mediaId}.${extension}`;
+    return `${areaPrefix}${mediaId}/${ORIGINAL_FILE_NAME}.${extension}`;
   },
 
-  preview(areaPrefix: string, mediaId: string) {
-    return `${areaPrefix}${PREVIEWS_FOLDER}/${mediaId}.${PREVIEW_EXTENSION}`;
+  folder(originalKey: string) {
+    const folderEnd = originalKey.lastIndexOf('/') + 1;
+    return originalKey.slice(0, folderEnd);
+  },
+
+  preview(originalKey: string) {
+    return `${mediaStorageKeys.folder(originalKey)}${PREVIEW_FILE}`;
   },
 };

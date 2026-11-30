@@ -4,6 +4,7 @@ export type {
   GalleryWithStats,
 } from './entities/gallery.entity.ts';
 export type { GalleryRepository } from './repositories/gallery.repository.ts';
+export type { GalleryMediaRepository } from './repositories/gallery-media.repository.ts';
 export { DrizzleGalleryRepository } from './repositories/drizzle-gallery.repository.ts';
 export { DrizzleGalleryMediaRepository } from './repositories/drizzle-gallery-media.repository.ts';
 export { ListGalleriesUseCase } from './use-cases/list-galleries.use-case.ts';
@@ -38,6 +39,10 @@ export { QueueMediaPreviewsUseCase } from './use-cases/queue-media-previews.use-
 export type { QueueMediaPreviewsInput } from './use-cases/queue-media-previews.use-case.ts';
 export { GetMediaOriginalUseCase } from './use-cases/get-media-original.use-case.ts';
 export type { GetMediaOriginalInput } from './use-cases/get-media-original.use-case.ts';
+export { DeleteGalleryMediaUseCase } from './use-cases/delete-gallery-media.use-case.ts';
+export type { DeleteGalleryMediaInput } from './use-cases/delete-gallery-media.use-case.ts';
+export { MoveGalleryMediaUseCase } from './use-cases/move-gallery-media.use-case.ts';
+export type { MoveGalleryMediaInput } from './use-cases/move-gallery-media.use-case.ts';
 export { SetGalleryCoverUseCase } from './use-cases/set-gallery-cover.use-case.ts';
 export type { SetGalleryCoverInput } from './use-cases/set-gallery-cover.use-case.ts';
 export { ListGalleryMediaUseCase } from './use-cases/list-gallery-media.use-case.ts';

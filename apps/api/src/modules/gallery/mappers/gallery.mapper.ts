@@ -17,7 +17,7 @@ interface GalleryWithStatsRow {
   gallery: GalleryRow;
   mediaCount: number;
   likedCount: number;
-  coverPreviewKey: string | null;
+  coverStorageKey: string | null;
 }
 
 export const galleryMapper = {
@@ -44,7 +44,7 @@ export const galleryMapper = {
       ...gallery,
       mediaCount: row.mediaCount,
       likedCount: row.likedCount,
-      coverPreviewKey: row.coverPreviewKey,
+      coverStorageKey: row.coverStorageKey,
     };
   },
 

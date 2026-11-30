@@ -34,6 +34,12 @@ export interface UpdateInput {
   isCover: boolean;
 }
 
+export interface MoveAfterInput {
+  galleryId: string;
+  id: string;
+  afterId: string | null;
+}
+
 export interface CountInGalleryInput {
   galleryId: string;
 }
@@ -54,5 +60,6 @@ export interface GalleryMediaRepository {
   findOneInGallery(input: FindOneInGalleryInput): Promise<GalleryMedia | null>;
   findCover(input: FindCoverInput): Promise<GalleryMedia | null>;
   update(input: UpdateInput): Promise<void>;
+  moveAfter(input: MoveAfterInput): Promise<void>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
 }
