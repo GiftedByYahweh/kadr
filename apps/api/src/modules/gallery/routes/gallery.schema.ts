@@ -3,9 +3,11 @@ import {
   createGalleryRequestSchema,
   deleteGalleryQuerySchema,
   galleryIdParamsSchema,
+  galleryMediaParamsSchema,
   listGalleryMediaQuerySchema,
   listGalleriesQuerySchema,
   restoreGalleryRequestSchema,
+  setGalleryCoverRequestSchema,
   startMediaUploadsRequestSchema,
   updateGalleryRequestSchema,
 } from '@kadr/shared';
@@ -28,6 +30,11 @@ export const galleryRouteSchemas = {
     params: galleryIdParamsSchema,
     querystring: listGalleryMediaQuerySchema,
   },
+  setCover: {
+    params: galleryIdParamsSchema,
+    body: setGalleryCoverRequestSchema,
+  },
+  mediaOriginal: { params: galleryMediaParamsSchema },
   confirmMediaUploads: {
     params: galleryIdParamsSchema,
     body: confirmMediaUploadsRequestSchema,

@@ -11,10 +11,13 @@ import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type {
   CountInGalleryInput,
   CreateManyInput,
+  FindCoverInput,
   FindInGalleryInput,
+  FindOneInGalleryInput,
   FindLastPositionInput,
   GalleryMediaRepository,
   ListInGalleryInput,
+  UpdateInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
@@ -56,6 +59,55 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       )
       .orderBy(asc(galleryMediaTable.position));
     return rows.map((row) => galleryMediaMapper.toEntity(row));
+  }
+
+  async findOneInGallery(
+    input: FindOneInGalleryInput,
+  ): Promise<GalleryMedia | null> {
+    const rows = await this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          eq(galleryMediaTable.id, input.id),
+        ),
+      );
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMediaMapper.toEntity(row);
+  }
+
+  async findCover(input: FindCoverInput): Promise<GalleryMedia | null> {
+    const rows = await this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          eq(galleryMediaTable.isCover, true),
+        ),
+      );
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMediaMapper.toEntity(row);
+  }
+
+  async update(input: UpdateInput): Promise<void> {
+    await this.db
+      .current()
+      .update(galleryMediaTable)
+      .set({ isCover: input.isCover })
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          inArray(galleryMediaTable.id, input.ids),
+        ),
+      );
   }
 
   async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {

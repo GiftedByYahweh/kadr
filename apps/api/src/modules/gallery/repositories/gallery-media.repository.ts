@@ -19,6 +19,21 @@ export interface ListInGalleryInput {
   limit: number;
 }
 
+export interface FindOneInGalleryInput {
+  galleryId: string;
+  id: string;
+}
+
+export interface FindCoverInput {
+  galleryId: string;
+}
+
+export interface UpdateInput {
+  galleryId: string;
+  ids: string[];
+  isCover: boolean;
+}
+
 export interface CountInGalleryInput {
   galleryId: string;
 }
@@ -36,5 +51,8 @@ export interface GalleryMediaRepository {
   findLastPosition(input: FindLastPositionInput): Promise<number | null>;
   createMany(input: CreateManyInput): Promise<void>;
   findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]>;
+  findOneInGallery(input: FindOneInGalleryInput): Promise<GalleryMedia | null>;
+  findCover(input: FindCoverInput): Promise<GalleryMedia | null>;
+  update(input: UpdateInput): Promise<void>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
 }

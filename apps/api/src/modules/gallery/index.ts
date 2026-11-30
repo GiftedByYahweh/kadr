@@ -36,6 +36,10 @@ export type {
 } from './use-cases/start-media-uploads.use-case.ts';
 export { QueueMediaPreviewsUseCase } from './use-cases/queue-media-previews.use-case.ts';
 export type { QueueMediaPreviewsInput } from './use-cases/queue-media-previews.use-case.ts';
+export { GetMediaOriginalUseCase } from './use-cases/get-media-original.use-case.ts';
+export type { GetMediaOriginalInput } from './use-cases/get-media-original.use-case.ts';
+export { SetGalleryCoverUseCase } from './use-cases/set-gallery-cover.use-case.ts';
+export type { SetGalleryCoverInput } from './use-cases/set-gallery-cover.use-case.ts';
 export { ListGalleryMediaUseCase } from './use-cases/list-gallery-media.use-case.ts';
 export type { ListGalleryMediaInput } from './use-cases/list-gallery-media.use-case.ts';
 export { ConfirmMediaUploadsUseCase } from './use-cases/confirm-media-uploads.use-case.ts';

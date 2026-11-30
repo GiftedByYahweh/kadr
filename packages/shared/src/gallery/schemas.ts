@@ -35,6 +35,11 @@ export const galleryIdParamsSchema = z.object({
   id: z.uuid(),
 });
 
+export const galleryMediaParamsSchema = z.object({
+  id: z.uuid(),
+  mediaId: z.uuid(),
+});
+
 export const listGalleriesQuerySchema = z.object({
   trashed: z.stringbool(),
   search: z.string().trim().max(GALLERY_TITLE_MAX_LENGTH).optional(),
@@ -73,6 +78,10 @@ export const startMediaUploadsRequestSchema = z.object({
   files: z.array(mediaUploadFileSchema).min(1).max(MEDIA_UPLOAD_BATCH_MAX),
 });
 
+export const setGalleryCoverRequestSchema = z.object({
+  mediaId: z.uuid(),
+});
+
 export const confirmMediaUploadsRequestSchema = z.object({
   mediaIds: z.array(z.uuid()).min(1).max(MEDIA_UPLOAD_BATCH_MAX),
 });
@@ -86,6 +95,9 @@ export type DeleteGalleryQuery = z.infer<typeof deleteGalleryQuerySchema>;
 export type MediaUploadFile = z.infer<typeof mediaUploadFileSchema>;
 export type StartMediaUploadsRequest = z.infer<
   typeof startMediaUploadsRequestSchema
+>;
+export type SetGalleryCoverRequest = z.infer<
+  typeof setGalleryCoverRequestSchema
 >;
 export type ConfirmMediaUploadsRequest = z.infer<
   typeof confirmMediaUploadsRequestSchema

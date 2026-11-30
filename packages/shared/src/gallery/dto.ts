@@ -61,6 +61,10 @@ export interface MediaUploadTargetDto {
   uploadUrl: string;
 }
 
+export interface MediaOriginalDto {
+  url: string;
+}
+
 export interface AdminGalleryMediaDto {
   id: string;
   originalName: string;

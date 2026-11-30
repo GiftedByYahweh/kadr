@@ -10,11 +10,13 @@ import {
   DrizzleGalleryRepository,
   galleryRoutes,
   GetGalleryUseCase,
+  GetMediaOriginalUseCase,
   ListGalleriesUseCase,
   ListGalleryMediaUseCase,
   QueueMediaPreviewsUseCase,
   RegenerateShareTokenUseCase,
   RestoreGalleryUseCase,
+  SetGalleryCoverUseCase,
   StartMediaUploadsUseCase,
   TrashGalleryUseCase,
   UpdateGalleryUseCase,
@@ -56,7 +58,23 @@ function initMediaUseCases(
     galleryMediaRepository,
     infrastructure.fileStorage,
   );
-  return { startMediaUploads, confirmMediaUploads, listGalleryMedia };
+  const getMediaOriginal = new GetMediaOriginalUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.fileStorage,
+  );
+  const setGalleryCover = new SetGalleryCoverUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    infrastructure.uow,
+  );
+  return {
+    startMediaUploads,
+    confirmMediaUploads,
+    listGalleryMedia,
+    getMediaOriginal,
+    setGalleryCover,
+  };
 }
 
 function initTrashUseCases(
@@ -116,8 +134,13 @@ export function initGalleryContainer(
     galleryRepository,
   );
 
-  const { startMediaUploads, confirmMediaUploads, listGalleryMedia } =
-    initMediaUseCases(infrastructure, galleryRepository);
+  const {
+    startMediaUploads,
+    confirmMediaUploads,
+    listGalleryMedia,
+    getMediaOriginal,
+    setGalleryCover,
+  } = initMediaUseCases(infrastructure, galleryRepository);
 
   const routes = galleryRoutes({
     listGalleries,
@@ -132,6 +155,8 @@ export function initGalleryContainer(
     startMediaUploads,
     confirmMediaUploads,
     listGalleryMedia,
+    getMediaOriginal,
+    setGalleryCover,
     authGuard,
   });
 

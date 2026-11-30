@@ -9,6 +9,8 @@ import type { ConfirmMediaUploadsUseCase } from '../use-cases/confirm-media-uplo
 import type { CountGalleriesUseCase } from '../use-cases/count-galleries.use-case.ts';
 import type { CreateGalleryUseCase } from '../use-cases/create-gallery.use-case.ts';
 import type { DeleteGalleryUseCase } from '../use-cases/delete-gallery.use-case.ts';
+import type { GetMediaOriginalUseCase } from '../use-cases/get-media-original.use-case.ts';
+import type { SetGalleryCoverUseCase } from '../use-cases/set-gallery-cover.use-case.ts';
 import type { ListGalleryMediaUseCase } from '../use-cases/list-gallery-media.use-case.ts';
 import type { GetGalleryUseCase } from '../use-cases/get-gallery.use-case.ts';
 import type { ListGalleriesUseCase } from '../use-cases/list-galleries.use-case.ts';
@@ -32,6 +34,8 @@ export interface GalleryRoutesOptions {
   startMediaUploads: StartMediaUploadsUseCase;
   confirmMediaUploads: ConfirmMediaUploadsUseCase;
   listGalleryMedia: ListGalleryMediaUseCase;
+  getMediaOriginal: GetMediaOriginalUseCase;
+  setGalleryCover: SetGalleryCoverUseCase;
   authGuard: AuthGuard;
 }
 
@@ -47,7 +51,9 @@ export function galleryRoutes(
     registerReadRoutes(server, options, guard);
     registerSettingsRoutes(server, options, guard);
     registerTrashRoutes(server, options, guard);
+    registerUploadRoutes(server, options, guard);
     registerMediaRoutes(server, options, guard);
+    registerCoverRoutes(server, options, guard);
     done();
   };
 }
@@ -179,7 +185,7 @@ function registerTrashRoutes(
   );
 }
 
-function registerMediaRoutes(
+function registerUploadRoutes(
   server: GalleryServer,
   options: GalleryRoutesOptions,
   guard: Guard,
@@ -218,7 +224,13 @@ function registerMediaRoutes(
       return null;
     },
   );
+}
 
+function registerMediaRoutes(
+  server: GalleryServer,
+  options: GalleryRoutesOptions,
+  guard: Guard,
+) {
   server.get(
     AdminApiRoutes.galleries.media,
     { onRequest: guard, schema: galleryRouteSchemas.listMedia },
@@ -230,6 +242,39 @@ function registerMediaRoutes(
         limit: request.query.limit,
         cursor: request.query.cursor,
       });
+    },
+  );
+
+  server.get(
+    AdminApiRoutes.galleries.mediaOriginal,
+    { onRequest: guard, schema: galleryRouteSchemas.mediaOriginal },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      return options.getMediaOriginal.execute({
+        galleryId: request.params.id,
+        galleryMediaId: request.params.mediaId,
+        userId: auth.userId,
+      });
+    },
+  );
+}
+
+function registerCoverRoutes(
+  server: GalleryServer,
+  options: GalleryRoutesOptions,
+  guard: Guard,
+) {
+  server.put(
+    AdminApiRoutes.galleries.cover,
+    { onRequest: guard, schema: galleryRouteSchemas.setCover },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      await options.setGalleryCover.execute({
+        galleryId: request.params.id,
+        galleryMediaId: request.body.mediaId,
+        userId: auth.userId,
+      });
+      return null;
     },
   );
 }
