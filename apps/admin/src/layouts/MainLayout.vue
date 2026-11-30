@@ -1,23 +1,34 @@
 <script setup lang="ts">
 import { useMutation } from '@tanstack/vue-query';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useSession } from '@/modules/auth/composables/useSession.ts';
 import { RouteName } from '@/router/route-names.ts';
 import { authService } from '@/modules/auth/services/auth.service.ts';
 
 const session = useSession();
 const router = useRouter();
+const route = useRoute();
 
 const sections = [
-  { label: 'Огляд', icon: 'icon--home', routeName: null },
+  { label: 'Огляд', icon: 'icon--home', routeName: null, activeOn: [] },
   {
     label: 'Галереї клієнтів',
     icon: 'icon--grid',
     routeName: RouteName.GALLERIES,
+    activeOn: [RouteName.GALLERIES, RouteName.GALLERY],
   },
-  { label: 'Портфоліо', icon: 'icon--image', routeName: null },
-  { label: 'Налаштування', icon: 'icon--settings', routeName: null },
+  { label: 'Портфоліо', icon: 'icon--image', routeName: null, activeOn: [] },
+  {
+    label: 'Налаштування',
+    icon: 'icon--settings',
+    routeName: null,
+    activeOn: [],
+  },
 ];
+
+function isActive(activeOn: RouteName[]): boolean {
+  return activeOn.some((name) => name === route.name);
+}
 
 const logout = useMutation({
   mutationFn: authService.logout,
@@ -42,7 +53,7 @@ const logout = useMutation({
             v-if="section.routeName"
             :to="{ name: section.routeName }"
             class="sidebar__item"
-            active-class="sidebar__item--active"
+            :class="{ 'sidebar__item--active': isActive(section.activeOn) }"
           >
             <span class="icon icon--s" :class="section.icon" />
             {{ section.label }}
@@ -135,6 +146,7 @@ const logout = useMutation({
   gap: var(--space-3);
   min-height: var(--control-height);
   padding: 0 var(--space-3);
+  border-radius: var(--radius);
 }
 
 .sidebar__item--active {

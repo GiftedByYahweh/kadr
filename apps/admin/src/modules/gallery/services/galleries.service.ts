@@ -4,12 +4,18 @@ import {
   type AdminGalleryCountsDto,
   type AdminGalleryDto,
   type AdminGalleryListPageDto,
+  type AdminGalleryMediaDto,
+  type CursorPageDto,
+  type MediaOriginalDto,
   type ApiResponse,
 } from '@kadr/shared';
 import { http } from '@kadr/shared/http';
 import { GENERIC_ERROR_MESSAGE } from '@/shared/services/error-messages.ts';
 import type {
   DeleteGalleryInput,
+  DeleteGalleryMediaInput,
+  GalleryMediaInput,
+  GalleryMediaQuery,
   GalleryListQuery,
   GallerySettingsInput,
   RestoreGalleryInput,
@@ -17,6 +23,7 @@ import type {
 } from './galleries.types.ts';
 
 const ID_PARAM = ':id';
+const MEDIA_ID_PARAM = ':mediaId';
 
 const GALLERY_ERROR_MESSAGES: Partial<Record<number, string>> = {
   [DomainErrorCode.GALLERY_NOT_FOUND]: 'Галерею не знайдено',
@@ -25,6 +32,8 @@ const GALLERY_ERROR_MESSAGES: Partial<Record<number, string>> = {
     'Доступ уже закінчився, оберіть новий термін',
   [DomainErrorCode.GALLERY_TITLE_MISMATCH]: 'Назва не збігається',
   [DomainErrorCode.GALLERY_EXPIRY_IN_PAST]: 'Дата доступу вже минула',
+  [DomainErrorCode.GALLERY_MEDIA_NOT_FOUND]: 'Фото не знайдено',
+  [DomainErrorCode.MEDIA_NOT_READY]: 'Фото ще завантажується',
 };
 
 function unwrap<T>(response: ApiResponse<T>): T {
@@ -43,6 +52,16 @@ function listUrl(query: GalleryListQuery): string {
   const search = query.search.trim();
   if (search !== '') params.set('search', search);
   return `${AdminApiRoutes.galleries.list}?${params.toString()}`;
+}
+
+function mediaListUrl(query: GalleryMediaQuery): string {
+  const params = new URLSearchParams({ limit: String(query.limit) });
+  if (query.cursor !== null) params.set('cursor', query.cursor);
+  const path = AdminApiRoutes.galleries.media.replace(
+    ID_PARAM,
+    query.galleryId,
+  );
+  return `${path}?${params.toString()}`;
 }
 
 export const galleriesService = {
@@ -98,6 +117,37 @@ export const galleriesService = {
         AdminApiRoutes.galleries.shareToken.replace(ID_PARAM, id),
       ),
     ),
+
+  listMedia: async (
+    query: GalleryMediaQuery,
+  ): Promise<CursorPageDto<AdminGalleryMediaDto>> =>
+    unwrap(
+      await http.get<CursorPageDto<AdminGalleryMediaDto>>(mediaListUrl(query)),
+    ),
+
+  setCover: async (input: GalleryMediaInput): Promise<void> => {
+    const path = AdminApiRoutes.galleries.cover.replace(
+      ID_PARAM,
+      input.galleryId,
+    );
+    unwrap(await http.put<null>(path, { mediaId: input.mediaId }));
+  },
+
+  mediaOriginalUrl: async (input: GalleryMediaInput): Promise<string> => {
+    const path = AdminApiRoutes.galleries.mediaOriginal
+      .replace(ID_PARAM, input.galleryId)
+      .replace(MEDIA_ID_PARAM, input.mediaId);
+    const original = unwrap(await http.get<MediaOriginalDto>(path));
+    return original.url;
+  },
+
+  deleteMedia: async (input: DeleteGalleryMediaInput): Promise<void> => {
+    const path = AdminApiRoutes.galleries.media.replace(
+      ID_PARAM,
+      input.galleryId,
+    );
+    unwrap(await http.delete<null>(path, { mediaIds: input.mediaIds }));
+  },
 
   delete: async (input: DeleteGalleryInput): Promise<void> => {
     const params = new URLSearchParams({ confirmTitle: input.confirmTitle });

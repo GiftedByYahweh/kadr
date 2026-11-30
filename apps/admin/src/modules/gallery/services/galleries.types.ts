@@ -7,6 +7,22 @@ export interface GalleryListQuery {
   pageSize: number;
 }
 
+export interface GalleryMediaQuery {
+  galleryId: string;
+  cursor: string | null;
+  limit: number;
+}
+
+export interface GalleryMediaInput {
+  galleryId: string;
+  mediaId: string;
+}
+
+export interface DeleteGalleryMediaInput {
+  galleryId: string;
+  mediaIds: string[];
+}
+
 export interface GallerySettingsInput {
   title: string;
   expiresAt: string | null;

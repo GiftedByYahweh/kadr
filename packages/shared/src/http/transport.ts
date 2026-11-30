@@ -30,6 +30,7 @@ export interface HttpTransport {
   ): Promise<ApiResponse<T>>;
   delete<T = unknown>(
     url: string,
+    data?: unknown,
     options?: RequestOptions,
   ): Promise<ApiResponse<T>>;
 }
@@ -124,8 +125,11 @@ export const httpTransport = (baseUrl: string): HttpTransport => ({
   patch: <T = unknown>(url: string, data?: unknown, options?: RequestOptions) =>
     sendRequest<T>(baseUrl, { method: 'PATCH', url, data, options }),
 
-  delete: <T = unknown>(url: string, options?: RequestOptions) =>
-    sendRequest<T>(baseUrl, { method: 'DELETE', url, options }),
+  delete: <T = unknown>(
+    url: string,
+    data?: unknown,
+    options?: RequestOptions,
+  ) => sendRequest<T>(baseUrl, { method: 'DELETE', url, data, options }),
 });
 
 const SAME_ORIGIN = '';

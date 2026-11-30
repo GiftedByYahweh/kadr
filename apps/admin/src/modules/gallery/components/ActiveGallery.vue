@@ -11,6 +11,7 @@ import DeleteGalleryDialog from './DeleteGalleryDialog.vue';
 import GalleryFormDialog from './GalleryFormDialog.vue';
 import GalleryHeader from './GalleryHeader.vue';
 import GallerySummary from './GallerySummary.vue';
+import MediaGrid from './MediaGrid.vue';
 import {
   GALLERY_ACTIONS,
   GalleryAction,
@@ -115,7 +116,12 @@ function confirmRegenerate() {
     <GallerySummary :gallery="gallery" />
 
     <AppTabs v-model="filter" label="Фільтр медіа" :items="MEDIA_FILTERS">
-      <AppEmptyState icon="icon--image" :title="emptyText" />
+      <MediaGrid
+        v-if="filter === MediaFilter.ALL"
+        :gallery-id="gallery.id"
+        :empty-text="emptyText"
+      />
+      <AppEmptyState v-else icon="icon--image" :title="emptyText" />
     </AppTabs>
 
     <GalleryFormDialog

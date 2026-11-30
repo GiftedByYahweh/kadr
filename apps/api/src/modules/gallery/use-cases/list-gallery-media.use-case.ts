@@ -1,6 +1,5 @@
 import {
   DomainErrorCode,
-  MediaStatus,
   type AdminGalleryMediaDto,
   type ListGalleryMediaQuery,
   type CursorPageDto,
@@ -8,10 +7,9 @@ import {
 import type { FileStorage } from '@kadr/storage';
 import { AppError } from '@common/error/app.error.ts';
 import { mediaCursorCodec } from '@common/cursor-pagination/media-cursor.codec.ts';
-import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
+import { mediaPreviewUrlsBuilder } from '@common/media/media-preview-urls.builder.ts';
 import { keysetPage } from '@common/cursor-pagination/keyset-page.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
-import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type { GalleryMediaRepository } from '../repositories/gallery-media.repository.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
@@ -52,26 +50,20 @@ export class ListGalleryMediaUseCase implements UseCase<
     ]);
     const page = keysetPage.of(rows, limit);
 
-    const items = await Promise.all(
-      page.items.map(async (item) => {
-        const previewUrl = await this.signPreview(item);
-        return galleryMediaMapper.toAdminDto(item, previewUrl);
-      }),
+    const media = page.items.map((item) => item.media);
+    const previewUrls = await mediaPreviewUrlsBuilder.build(
+      this.fileStorage,
+      media,
     );
+    const items = page.items.map((item) => {
+      const previewUrl = previewUrls.get(item.media.id) ?? null;
+      return galleryMediaMapper.toAdminDto(item, previewUrl);
+    });
     return keysetPage.toDto({
       page,
       items,
       total,
       encodeCursor: (row) => mediaCursorCodec.encode(row),
-    });
-  }
-
-  private async signPreview(galleryMedia: GalleryMedia) {
-    const { status, storageKey } = galleryMedia.media;
-    if (status !== MediaStatus.READY) return null;
-    return this.fileStorage.presignDownload({
-      key: mediaStorageKeys.preview(storageKey),
-      downloadFileName: null,
     });
   }
 }

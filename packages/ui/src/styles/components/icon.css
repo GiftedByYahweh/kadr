@@ -74,6 +74,10 @@
   mask-image: url('../../icons/heart-filled.svg');
 }
 
+.icon--star-filled {
+  mask-image: url('../../icons/star-filled.svg');
+}
+
 .icon--plus {
   mask-image: url('../../icons/plus.svg');
 }
@@ -100,6 +104,10 @@
 
 .icon--more {
   mask-image: url('../../icons/more.svg');
+}
+
+.icon--more-vertical {
+  mask-image: url('../../icons/more-vertical.svg');
 }
 
 .icon--external {
@@ -160,4 +168,16 @@
 
 .icon-button__badge {
   font-size: var(--font-size-s);
+}
+
+.icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
