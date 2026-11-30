@@ -3,6 +3,7 @@ import type { AuthGuard } from '@modules/auth/index.ts';
 import {
   ConfirmMediaUploadsUseCase,
   CountGalleriesUseCase,
+  CreateGalleryMediaUseCase,
   CreateGalleryUseCase,
   DeleteGalleryUseCase,
   DrizzleGalleryMediaRepository,
@@ -26,17 +27,45 @@ function initMediaUseCases(
   const galleryMediaRepository = new DrizzleGalleryMediaRepository(
     infrastructure.dbProvider,
   );
+  const createGalleryMedia = new CreateGalleryMediaUseCase(
+    galleryMediaRepository,
+    infrastructure.mediaRepository,
+    infrastructure.uow,
+  );
   const startMediaUploads = new StartMediaUploadsUseCase(
     galleryRepository,
-    galleryMediaRepository,
+    createGalleryMedia,
     infrastructure.fileStorage,
   );
   const confirmMediaUploads = new ConfirmMediaUploadsUseCase(
     galleryRepository,
     galleryMediaRepository,
+    infrastructure.mediaRepository,
     infrastructure.fileStorage,
   );
   return { startMediaUploads, confirmMediaUploads };
+}
+
+function initTrashUseCases(
+  config: AppConfig,
+  infrastructure: InfrastructureContainer,
+  galleryRepository: GalleryRepository,
+) {
+  const trashGallery = new TrashGalleryUseCase(
+    galleryRepository,
+    config.gallery.url,
+  );
+  const restoreGallery = new RestoreGalleryUseCase(
+    galleryRepository,
+    config.gallery.url,
+  );
+  const deleteGallery = new DeleteGalleryUseCase(
+    galleryRepository,
+    infrastructure.mediaRepository,
+    infrastructure.uow,
+    infrastructure.fileStorage,
+  );
+  return { trashGallery, restoreGallery, deleteGallery };
 }
 
 export function initGalleryContainer(
@@ -68,17 +97,10 @@ export function initGalleryContainer(
     infrastructure.tokenService,
     config.gallery.url,
   );
-  const trashGallery = new TrashGalleryUseCase(
+  const { trashGallery, restoreGallery, deleteGallery } = initTrashUseCases(
+    config,
+    infrastructure,
     galleryRepository,
-    config.gallery.url,
-  );
-  const restoreGallery = new RestoreGalleryUseCase(
-    galleryRepository,
-    config.gallery.url,
-  );
-  const deleteGallery = new DeleteGalleryUseCase(
-    galleryRepository,
-    infrastructure.fileStorage,
   );
 
   const { startMediaUploads, confirmMediaUploads } = initMediaUseCases(

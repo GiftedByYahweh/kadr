@@ -72,6 +72,20 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  worker:
+    image: kadr-worker
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   caddy:
     build:
       context: .

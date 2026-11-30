@@ -1,5 +1,7 @@
 import { Argon2PasswordHasher } from '@common/hashing/argon2-password-hasher.ts';
 import type { PasswordHasher } from '@common/hashing/password-hasher.ts';
+import { DrizzleMediaRepository } from '@common/media/repositories/drizzle-media.repository.ts';
+import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
 import type { FileStorage } from '@common/storage/file-storage.ts';
 import { S3FileStorage } from '@common/storage/s3-file-storage.ts';
 import { CryptoTokenService } from '@common/tokens/crypto-token-service.ts';
@@ -8,7 +10,7 @@ import type { AppConfig } from '@config';
 import { DbProvider } from '@db/db.provider.ts';
 import { AsyncTxContext } from '@db/tx-context.ts';
 import { UnitOfWork } from '@db/unit-of-work.ts';
-import type { Logger } from '@logger/index.ts';
+import type { Logger } from '@kadr/shared';
 
 export interface InfrastructureContainer {
   dbProvider: DbProvider;
@@ -16,6 +18,7 @@ export interface InfrastructureContainer {
   passwordHasher: PasswordHasher;
   tokenService: TokenService;
   fileStorage: FileStorage;
+  mediaRepository: MediaRepository;
 }
 
 export function initInfrastructure(
@@ -28,6 +31,14 @@ export function initInfrastructure(
   const passwordHasher = new Argon2PasswordHasher(config.auth.passwordPepper);
   const tokenService = new CryptoTokenService();
   const fileStorage = new S3FileStorage(config.storage);
+  const mediaRepository = new DrizzleMediaRepository(dbProvider);
 
-  return { dbProvider, uow, passwordHasher, tokenService, fileStorage };
+  return {
+    dbProvider,
+    uow,
+    passwordHasher,
+    tokenService,
+    fileStorage,
+    mediaRepository,
+  };
 }

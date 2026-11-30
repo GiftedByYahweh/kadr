@@ -1,7 +1,7 @@
 import { loginRequestSchema } from '@kadr/shared';
 import { loadAppConfig } from '@config';
 import { appContainer, type AppContainer } from '@container/index.ts';
-import { ConsoleLogger } from '@logger/index.ts';
+import { ConsoleLogger } from '@kadr/shared';
 import { Prompt } from './prompt.ts';
 
 const CLI_TAG = 'CLI';

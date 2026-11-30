@@ -4,6 +4,7 @@ import {
   type AdminGalleryMediaDto,
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
+import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
 import type { FileStorage } from '@common/storage/file-storage.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
@@ -24,6 +25,7 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
   constructor(
     private readonly galleryRepository: GalleryRepository,
     private readonly galleryMediaRepository: GalleryMediaRepository,
+    private readonly mediaRepository: MediaRepository,
     private readonly fileStorage: FileStorage,
   ) {}
 
@@ -57,24 +59,31 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
 
   private async confirmUploading(media: GalleryMedia[]) {
     const uploading = media.filter(
-      (item) => item.status === MediaStatus.UPLOADING,
+      (item) => item.media.status === MediaStatus.UPLOADING,
     );
     if (uploading.length === 0) return;
 
     await Promise.all(uploading.map((item) => this.assertUploaded(item)));
-    const uploadingIds = uploading.map((item) => item.id);
-    await this.galleryMediaRepository.markProcessing(uploadingIds);
+    const uploadingIds = uploading.map((item) => item.media.id);
+    await this.mediaRepository.updateStatus(
+      uploadingIds,
+      MediaStatus.PROCESSING,
+    );
   }
 
-  private async assertUploaded(media: GalleryMedia) {
-    const file = await this.fileStorage.head(media.storageKey);
-    if (file?.sizeBytes !== media.sizeBytes) {
+  private async assertUploaded(galleryMedia: GalleryMedia) {
+    const { storageKey, sizeBytes } = galleryMedia.media;
+    const file = await this.fileStorage.head(storageKey);
+    if (file?.sizeBytes !== sizeBytes) {
       throw new AppError(DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND);
     }
   }
 
-  private static afterConfirm(media: GalleryMedia): GalleryMedia {
-    if (media.status !== MediaStatus.UPLOADING) return media;
-    return { ...media, status: MediaStatus.PROCESSING };
+  private static afterConfirm(galleryMedia: GalleryMedia): GalleryMedia {
+    if (galleryMedia.media.status !== MediaStatus.UPLOADING) {
+      return galleryMedia;
+    }
+    const media = { ...galleryMedia.media, status: MediaStatus.PROCESSING };
+    return { ...galleryMedia, media };
   }
 }

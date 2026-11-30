@@ -13,7 +13,7 @@ import {
 } from '@common/error/http-status.map.ts';
 import { errorResponse, successResponse } from '@common/utils/api-response.ts';
 import type { AppContainer } from '@container/index.ts';
-import type { Logger } from '@logger/index.ts';
+import type { Logger } from '@kadr/shared';
 
 interface BuildServerOptions {
   container: AppContainer;

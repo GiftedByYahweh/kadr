@@ -7,7 +7,6 @@
       "@config": ["./src/config.ts"],
       "@container/*": ["./src/container/*"],
       "@db/*": ["./src/db/*"],
-      "@logger/*": ["./src/logger/*"],
       "@modules/*": ["./src/modules/*"]
     }
   },

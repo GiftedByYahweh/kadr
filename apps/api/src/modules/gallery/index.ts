@@ -30,6 +30,11 @@ export { RestoreGalleryUseCase } from './use-cases/restore-gallery.use-case.ts';
 export type { RestoreGalleryInput } from './use-cases/restore-gallery.use-case.ts';
 export { DeleteGalleryUseCase } from './use-cases/delete-gallery.use-case.ts';
 export type { DeleteGalleryInput } from './use-cases/delete-gallery.use-case.ts';
+export { CreateGalleryMediaUseCase } from './use-cases/create-gallery-media.use-case.ts';
+export type {
+  CreatedGalleryMedia,
+  CreateGalleryMediaInput,
+} from './use-cases/create-gallery-media.use-case.ts';
 export { StartMediaUploadsUseCase } from './use-cases/start-media-uploads.use-case.ts';
 export type {
   StartMediaUploadsFile,

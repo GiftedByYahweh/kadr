@@ -1,10 +1,9 @@
-import { MediaStatus } from '@kadr/shared';
 import { and, asc, count, eq, inArray, max } from 'drizzle-orm';
+import { mediaTable } from '@common/media/tables/media.table.ts';
 import type { DbProvider } from '@db/db.provider.ts';
 import { firstRowOrThrow } from '@db/helpers.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
-import { galleriesTable } from '../tables/galleries.table.ts';
 import { galleryMediaTable } from '../tables/gallery-media.table.ts';
 import type {
   CreateGalleryMediaData,
@@ -23,24 +22,6 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     return firstRowOrThrow(rows).total;
   }
 
-  async countUploadingByUser(userId: string): Promise<number> {
-    const rows = await this.db
-      .current()
-      .select({ total: count() })
-      .from(galleryMediaTable)
-      .innerJoin(
-        galleriesTable,
-        eq(galleriesTable.id, galleryMediaTable.galleryId),
-      )
-      .where(
-        and(
-          eq(galleriesTable.userId, userId),
-          eq(galleryMediaTable.status, MediaStatus.UPLOADING),
-        ),
-      );
-    return firstRowOrThrow(rows).total;
-  }
-
   async findLastPosition(galleryId: string): Promise<number | null> {
     const rows = await this.db
       .current()
@@ -50,7 +31,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     return firstRowOrThrow(rows).last;
   }
 
-  async createUploading(data: CreateGalleryMediaData[]): Promise<void> {
+  async createMany(data: CreateGalleryMediaData[]): Promise<void> {
     await this.db.current().insert(galleryMediaTable).values(data);
   }
 
@@ -60,8 +41,9 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   ): Promise<GalleryMedia[]> {
     const rows = await this.db
       .current()
-      .select()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
       .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
         and(
           eq(galleryMediaTable.galleryId, galleryId),
@@ -70,13 +52,5 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       )
       .orderBy(asc(galleryMediaTable.position));
     return rows.map((row) => galleryMediaMapper.toEntity(row));
-  }
-
-  async markProcessing(ids: string[]): Promise<void> {
-    await this.db
-      .current()
-      .update(galleryMediaTable)
-      .set({ status: MediaStatus.PROCESSING })
-      .where(inArray(galleryMediaTable.id, ids));
   }
 }

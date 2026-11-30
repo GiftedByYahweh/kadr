@@ -1,5 +1,5 @@
 import type { AppConfig } from '@config';
-import type { Logger } from '@logger/index.ts';
+import type { Logger } from '@kadr/shared';
 import { initAuthContainer } from './auth.container.ts';
 import { initGalleryContainer } from './gallery.container.ts';
 import { initInfrastructure } from './infrastructure.container.ts';

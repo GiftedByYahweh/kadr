@@ -1,5 +1,6 @@
 import { MediaStatus } from '@kadr/shared';
 import { and, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
+import { mediaTable } from '@common/media/tables/media.table.ts';
 import type { DbProvider } from '@db/db.provider.ts';
 import { firstRowOrThrow } from '@db/helpers.ts';
 import type {
@@ -103,6 +104,15 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .where(eq(galleriesTable.id, id));
   }
 
+  async findMediaIds(id: string): Promise<string[]> {
+    const rows = await this.db
+      .current()
+      .select({ mediaId: galleryMediaTable.mediaId })
+      .from(galleryMediaTable)
+      .where(eq(galleryMediaTable.galleryId, id));
+    return rows.map((row) => row.mediaId);
+  }
+
   async delete(id: string): Promise<void> {
     await this.db
       .current()
@@ -116,11 +126,11 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .select({
         gallery: galleriesTable,
         mediaCount: DrizzleGalleryRepository.countMediaWhere(
-          eq(galleryMediaTable.status, MediaStatus.READY),
+          eq(mediaTable.status, MediaStatus.READY),
         ),
         likedCount: DrizzleGalleryRepository.countMediaWhere(
           and(
-            eq(galleryMediaTable.status, MediaStatus.READY),
+            eq(mediaTable.status, MediaStatus.READY),
             isNotNull(galleryMediaTable.likedAt),
           ),
         ),
@@ -130,6 +140,7 @@ export class DrizzleGalleryRepository implements GalleryRepository {
         galleryMediaTable,
         eq(galleryMediaTable.galleryId, galleriesTable.id),
       )
+      .leftJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .groupBy(galleriesTable.id)
       .$dynamic();
   }

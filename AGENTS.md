@@ -93,7 +93,6 @@ src/
 ├── container/           # Composition root: wires modules with infrastructure
 ├── db/                  # Drizzle client, migrations, unit of work
 ├── common/              # Cross-cutting: errors, response helpers, guards, utils
-├── logger/              # Logger port + ConsoleLogger
 ├── config.ts            # loadAppConfig(): typed config from env via requireEnv
 ├── server.ts            # buildServer(): Fastify instance, hooks, error handlers, routes
 └── main.ts              # Entry: config, container, server, listen, graceful shutdown
@@ -121,7 +120,7 @@ src/modules/<feature>/
 
 - No controllers: route handlers parse the request, call one use case and return its result.
 - Modules never import from `src/container/`; only the container depends on modules.
-- Imports inside one module (or one top-level folder such as `db/`, `container/`) are relative. Imports that cross into another area use the `@` aliases from `apps/api/tsconfig.json` (`@common/*`, `@config`, `@container/*`, `@db/*`, `@logger/*`, `@modules/*`), always with the explicit `.ts` extension. Never `../` out of the current module.
+- Imports inside one module (or one top-level folder such as `db/`, `container/`) are relative. Imports that cross into another area use the `@` aliases from `apps/api/tsconfig.json` (`@common/*`, `@config`, `@container/*`, `@db/*`, `@modules/*`), always with the explicit `.ts` extension. Never `../` out of the current module.
 
 ### 4.2 Single Use Case per Route & Atomic Transactions
 
@@ -223,7 +222,7 @@ export function initGalleryContainer(
 - Fastify is used only in `src/server.ts`, `src/main.ts`, `*.routes.ts`, `*.guard.ts` and helpers inside a module's `routes/` folder (e.g. `session-cookie.ts`). `FastifyRequest`/`FastifyReply` never reach use cases, services or repositories.
 - Route schemas live in `*.schema.ts`, never inline in handlers.
 - Env variables are read only in `src/config.ts` via `requireEnv` from `@kadr/shared` (also used in Vite configs); the rest of the code receives `AppConfig`.
-- Logging goes through the `Logger` port (`src/logger/`); Fastify's built-in logger is off.
+- Logging goes through the `Logger` port and `ConsoleLogger` from `@kadr/shared` (shared by api and worker); Fastify's built-in logger is off.
 - Manual DI in `src/container/`: `infrastructure.container.ts`, `<feature>.container.ts` (one module: its repositories, use cases, guards, routes), `app.container.ts` (all modules + `routes` list). A repository another module needs is returned by its owner's container, like a guard.
 - Mappers (`mappers/<name>.mapper.ts`) export one object `<name>Mapper` with plain methods for two jobs:
   - DB row -> entity (`galleryMapper.toEntity(row)`), used only by `drizzle-*.repository.ts`;
@@ -234,8 +233,9 @@ export function initGalleryContainer(
 ### 4.9 Database
 
 - Drizzle and `pg` are used only in `src/db/`, `tables/*.table.ts`, `drizzle-*.repository.ts` and row -> entity mappers.
-- Tables live in the module that owns them: `src/modules/<feature>/tables/<name>.table.ts`, one file per table; exports use the `Table` suffix (`galleriesTable`, `galleryMediaTable`). `drizzle.config.ts` collects them with the glob `./src/modules/*/tables/*.table.ts`.
+- Tables live in the module that owns them: `src/modules/<feature>/tables/<name>.table.ts`, one file per table; exports use the `Table` suffix (`galleriesTable`, `galleryMediaTable`). `drizzle.config.ts` collects them with the globs `./src/modules/*/tables/*.table.ts` and `./src/common/*/tables/*.table.ts`.
 - A module may import another module's table only to declare a foreign key (e.g. `galleriesTable.userId` → `usersTable`), never its repositories or use cases.
+- Media files shared by galleries and the portfolio live in `src/common/media/` (`media` table, `Media` entity, `MediaRepository` port, Drizzle implementation created in `infrastructure.container.ts`). Feature tables reference `media` by foreign key, feature repositories may read it through joins, and every write to `media` goes through `MediaRepository`.
 - Columns with a fixed set of values (statuses, types) are Postgres enums: `pgEnum('<name>', pgEnumValues(Dictionary))`, where the dictionary is a `const ... as const` from `@kadr/shared` and `pgEnumValues` lives in `src/db/pg-enum-values.ts`. The enum is exported from the table file with the `Enum` suffix (`galleryStatusEnum`). Never `text().$type<...>()` for such columns.
 - Migrations are shared for the whole database in `src/db/migrations/`. Migrations are generated with `drizzle-kit` and committed. Never use `drizzle-kit push`.
 - No `BaseRepository`.
