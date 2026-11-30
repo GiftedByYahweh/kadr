@@ -9,6 +9,7 @@ import type { ConfirmMediaUploadsUseCase } from '../use-cases/confirm-media-uplo
 import type { CountGalleriesUseCase } from '../use-cases/count-galleries.use-case.ts';
 import type { CreateGalleryUseCase } from '../use-cases/create-gallery.use-case.ts';
 import type { DeleteGalleryUseCase } from '../use-cases/delete-gallery.use-case.ts';
+import type { ListGalleryMediaUseCase } from '../use-cases/list-gallery-media.use-case.ts';
 import type { GetGalleryUseCase } from '../use-cases/get-gallery.use-case.ts';
 import type { ListGalleriesUseCase } from '../use-cases/list-galleries.use-case.ts';
 import type { RegenerateShareTokenUseCase } from '../use-cases/regenerate-share-token.use-case.ts';
@@ -30,6 +31,7 @@ export interface GalleryRoutesOptions {
   deleteGallery: DeleteGalleryUseCase;
   startMediaUploads: StartMediaUploadsUseCase;
   confirmMediaUploads: ConfirmMediaUploadsUseCase;
+  listGalleryMedia: ListGalleryMediaUseCase;
   authGuard: AuthGuard;
 }
 
@@ -208,10 +210,25 @@ function registerMediaRoutes(
     },
     async (request) => {
       const auth = AuthGuard.getAuth(request);
-      return options.confirmMediaUploads.execute({
+      await options.confirmMediaUploads.execute({
         galleryId: request.params.id,
         userId: auth.userId,
         mediaIds: request.body.mediaIds,
+      });
+      return null;
+    },
+  );
+
+  server.get(
+    AdminApiRoutes.galleries.media,
+    { onRequest: guard, schema: galleryRouteSchemas.listMedia },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      return options.listGalleryMedia.execute({
+        galleryId: request.params.id,
+        userId: auth.userId,
+        limit: request.query.limit,
+        cursor: request.query.cursor,
       });
     },
   );

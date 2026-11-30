@@ -1,14 +1,9 @@
-import {
-  DomainErrorCode,
-  MediaStatus,
-  type AdminGalleryMediaDto,
-} from '@kadr/shared';
+import { DomainErrorCode, MediaStatus } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { FileStorage } from '@kadr/storage';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import type { Gallery } from '../entities/gallery.entity.ts';
-import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type { GalleryMediaRepository } from '../repositories/gallery-media.repository.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 import type { QueueMediaPreviewsUseCase } from './queue-media-previews.use-case.ts';
@@ -21,7 +16,7 @@ export interface ConfirmMediaUploadsInput {
 
 export class ConfirmMediaUploadsUseCase implements UseCase<
   ConfirmMediaUploadsInput,
-  AdminGalleryMediaDto[]
+  void
 > {
   constructor(
     private readonly galleryRepository: GalleryRepository,
@@ -30,9 +25,7 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
     private readonly fileStorage: FileStorage,
   ) {}
 
-  async execute(
-    input: ConfirmMediaUploadsInput,
-  ): Promise<AdminGalleryMediaDto[]> {
+  async execute(input: ConfirmMediaUploadsInput) {
     const gallery = await this.galleryRepository.findOwnedWithStats({
       id: input.galleryId,
       userId: input.userId,
@@ -52,11 +45,6 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
     }
 
     await this.confirmUploading(gallery, media);
-
-    return media.map((item) => {
-      const confirmed = ConfirmMediaUploadsUseCase.afterConfirm(item);
-      return galleryMediaMapper.toAdminDto(confirmed);
-    });
   }
 
   private async confirmUploading(gallery: Gallery, media: GalleryMedia[]) {
@@ -80,13 +68,5 @@ export class ConfirmMediaUploadsUseCase implements UseCase<
     if (file?.sizeBytes !== sizeBytes) {
       throw new AppError(DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND);
     }
-  }
-
-  private static afterConfirm(galleryMedia: GalleryMedia): GalleryMedia {
-    if (galleryMedia.media.status !== MediaStatus.UPLOADING) {
-      return galleryMedia;
-    }
-    const media = { ...galleryMedia.media, status: MediaStatus.PROCESSING };
-    return { ...galleryMedia, media };
   }
 }

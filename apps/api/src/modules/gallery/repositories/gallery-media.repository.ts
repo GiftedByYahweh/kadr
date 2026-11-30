@@ -1,3 +1,4 @@
+import type { PositionCursor } from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 
 export interface NewGalleryMedia {
@@ -10,6 +11,12 @@ export interface NewGalleryMedia {
 export interface FindInGalleryInput {
   galleryId: string;
   ids: string[];
+}
+
+export interface ListInGalleryInput {
+  galleryId: string;
+  after: PositionCursor | null;
+  limit: number;
 }
 
 export interface CountInGalleryInput {
@@ -29,4 +36,5 @@ export interface GalleryMediaRepository {
   findLastPosition(input: FindLastPositionInput): Promise<number | null>;
   createMany(input: CreateManyInput): Promise<void>;
   findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]>;
+  listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
 }

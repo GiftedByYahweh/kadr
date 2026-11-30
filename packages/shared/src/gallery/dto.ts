@@ -66,6 +66,9 @@ export interface AdminGalleryMediaDto {
   originalName: string;
   status: MediaStatus;
   position: number;
+  width: number | null;
+  height: number | null;
+  previewUrl: string | null;
   isCover: boolean;
   likedAt: string | null;
   createdAt: string;

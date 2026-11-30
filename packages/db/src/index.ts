@@ -1,5 +1,6 @@
 export * from './db.provider.ts';
 export * from './helpers.ts';
+export * from './keyset-pagination.query.ts';
 export * from './tx-context.ts';
 export * from './unit-of-work.ts';
 export * from './tables/auth/users.table.ts';

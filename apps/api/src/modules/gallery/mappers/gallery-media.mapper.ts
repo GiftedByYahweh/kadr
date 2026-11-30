@@ -22,12 +22,18 @@ export const galleryMediaMapper = {
     };
   },
 
-  toAdminDto(galleryMedia: GalleryMedia): AdminGalleryMediaDto {
+  toAdminDto(
+    galleryMedia: GalleryMedia,
+    previewUrl: string | null,
+  ): AdminGalleryMediaDto {
     return {
       id: galleryMedia.id,
       originalName: galleryMedia.media.originalName,
       status: galleryMedia.media.status,
       position: galleryMedia.position,
+      width: galleryMedia.media.width,
+      height: galleryMedia.media.height,
+      previewUrl,
       isCover: galleryMedia.isCover,
       likedAt: toIsoOrNull(galleryMedia.likedAt),
       createdAt: galleryMedia.createdAt.toISOString(),

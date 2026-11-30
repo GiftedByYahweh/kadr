@@ -1,9 +1,12 @@
 import { z } from 'zod';
+import { cursorPaginationQuerySchema } from '../api/cursor-pagination.ts';
 import { IMAGE_CONTENT_TYPES, IMAGE_MAX_SIZE_BYTES } from '../media/index.ts';
 import {
   GALLERY_EXTRA_PRICE_MAX,
   GALLERY_INCLUDED_COUNT_MAX,
   GALLERY_LIST_PAGE_SIZE_MAX,
+  GALLERY_MEDIA_PAGE_SIZE_DEFAULT,
+  GALLERY_MEDIA_PAGE_SIZE_MAX,
   GALLERY_TITLE_MAX_LENGTH,
   MEDIA_NAME_MAX_LENGTH,
   MEDIA_UPLOAD_BATCH_MAX,
@@ -39,6 +42,11 @@ export const listGalleriesQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(GALLERY_LIST_PAGE_SIZE_MAX),
 });
 
+export const listGalleryMediaQuerySchema = cursorPaginationQuerySchema({
+  defaultLimit: GALLERY_MEDIA_PAGE_SIZE_DEFAULT,
+  maxLimit: GALLERY_MEDIA_PAGE_SIZE_MAX,
+});
+
 export const createGalleryRequestSchema = gallerySettingsSchema;
 
 export const updateGalleryRequestSchema = gallerySettingsSchema
@@ -70,6 +78,7 @@ export const confirmMediaUploadsRequestSchema = z.object({
 });
 
 export type ListGalleriesQuery = z.infer<typeof listGalleriesQuerySchema>;
+export type ListGalleryMediaQuery = z.infer<typeof listGalleryMediaQuerySchema>;
 export type CreateGalleryRequest = z.infer<typeof createGalleryRequestSchema>;
 export type UpdateGalleryRequest = z.infer<typeof updateGalleryRequestSchema>;
 export type RestoreGalleryRequest = z.infer<typeof restoreGalleryRequestSchema>;

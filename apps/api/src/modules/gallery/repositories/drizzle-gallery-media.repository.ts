@@ -3,6 +3,7 @@ import {
   type DbProvider,
   firstRowOrThrow,
   galleryMediaTable,
+  keysetPaginationQuery,
   mediaTable,
 } from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
@@ -13,6 +14,7 @@ import type {
   FindInGalleryInput,
   FindLastPositionInput,
   GalleryMediaRepository,
+  ListInGalleryInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
@@ -53,6 +55,23 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
         ),
       )
       .orderBy(asc(galleryMediaTable.position));
+    return rows.map((row) => galleryMediaMapper.toEntity(row));
+  }
+
+  async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {
+    const query = this.db
+      .current()
+      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .$dynamic();
+    const rows = await keysetPaginationQuery.byPosition(query, {
+      where: eq(galleryMediaTable.galleryId, input.galleryId),
+      position: galleryMediaTable.position,
+      id: galleryMediaTable.id,
+      cursor: input.after,
+      limit: input.limit,
+    });
     return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 }

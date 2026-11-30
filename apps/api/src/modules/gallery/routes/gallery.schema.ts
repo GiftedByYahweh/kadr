@@ -3,6 +3,7 @@ import {
   createGalleryRequestSchema,
   deleteGalleryQuerySchema,
   galleryIdParamsSchema,
+  listGalleryMediaQuerySchema,
   listGalleriesQuerySchema,
   restoreGalleryRequestSchema,
   startMediaUploadsRequestSchema,
@@ -22,6 +23,10 @@ export const galleryRouteSchemas = {
   startMediaUploads: {
     params: galleryIdParamsSchema,
     body: startMediaUploadsRequestSchema,
+  },
+  listMedia: {
+    params: galleryIdParamsSchema,
+    querystring: listGalleryMediaQuerySchema,
   },
   confirmMediaUploads: {
     params: galleryIdParamsSchema,
