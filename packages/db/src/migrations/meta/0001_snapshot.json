@@ -1,5 +1,5 @@
 {
-  "id": "bafe34aa-f66d-4a41-a53c-eba063d96072",
+  "id": "875b14c4-77ca-48c6-8987-105c178da2ae",
   "prevId": "4082370b-76da-4629-8d5b-e43465f7989b",
   "version": "7",
   "dialect": "postgresql",
@@ -486,6 +486,12 @@
         "last_error": {
           "name": "last_error",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "locked_at": {
+          "name": "locked_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

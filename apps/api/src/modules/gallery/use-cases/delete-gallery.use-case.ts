@@ -1,7 +1,7 @@
 import { DomainErrorCode, type DeleteGalleryQuery } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { MediaRepository } from '@common/media/repositories/media.repository.ts';
-import type { FileStorage } from '@common/storage/file-storage.ts';
+import type { FileStorage } from '@kadr/storage';
 import {
   MediaArea,
   mediaStorageKeys,

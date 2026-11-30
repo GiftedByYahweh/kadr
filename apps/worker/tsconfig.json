@@ -3,7 +3,10 @@
   "compilerOptions": {
     "types": ["node"],
     "paths": {
-      "@config": ["./src/config.ts"]
+      "@config": ["./src/config.ts"],
+      "@images/*": ["./src/images/*"],
+      "@jobs/*": ["./src/jobs/*"],
+      "@media/*": ["./src/media/*"]
     }
   },
   "include": ["src"]

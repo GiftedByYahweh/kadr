@@ -10,6 +10,9 @@
   "dependencies": {
     "@kadr/db": "workspace:*",
     "@kadr/shared": "workspace:*",
+    "@kadr/storage": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "sharp": "~0.35.5",
     "tsx": "^4.23.15"
   },
   "devDependencies": {

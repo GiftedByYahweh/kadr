@@ -26,6 +26,7 @@ export const jobsTable = pgTable(
       .notNull()
       .defaultNow(),
     lastError: text('last_error'),
+    lockedAt: timestamp('locked_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

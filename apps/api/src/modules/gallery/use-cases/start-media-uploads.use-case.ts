@@ -4,7 +4,7 @@ import {
   type MediaUploadTargetDto,
 } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
-import type { FileStorage } from '@common/storage/file-storage.ts';
+import type { FileStorage } from '@kadr/storage';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 import type {

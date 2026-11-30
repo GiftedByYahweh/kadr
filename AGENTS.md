@@ -53,15 +53,16 @@
 
 - **pnpm workspaces**: `apps/*`, `packages/*`.
 
-| Package           | Role                         | Stack                               |
-| ----------------- | ---------------------------- | ----------------------------------- |
-| `apps/api`        | Backend API                  | Fastify, Drizzle ORM, PostgreSQL    |
-| `apps/admin`      | Admin panel for photographer | Vue 3, vue-router, TanStack Query   |
-| `apps/gallery`    | Client gallery               | Vue 3 (single page, no router)      |
-| `apps/portfolio`  | Public portfolio site        | Astro (static)                      |
-| `packages/db`     | Database schema, migrations  | Drizzle ORM, PostgreSQL             |
-| `packages/shared` | Shared types, DTOs, Zod      | TypeScript, Zod                     |
-| `packages/ui`     | Shared Vue components        | Vue 3, Reka UI (headless behaviour) |
+| Package            | Role                         | Stack                               |
+| ------------------ | ---------------------------- | ----------------------------------- |
+| `apps/api`         | Backend API                  | Fastify, Drizzle ORM, PostgreSQL    |
+| `apps/admin`       | Admin panel for photographer | Vue 3, vue-router, TanStack Query   |
+| `apps/gallery`     | Client gallery               | Vue 3 (single page, no router)      |
+| `apps/portfolio`   | Public portfolio site        | Astro (static)                      |
+| `packages/db`      | Database schema, migrations  | Drizzle ORM, PostgreSQL             |
+| `packages/shared`  | Shared types, DTOs, Zod      | TypeScript, Zod                     |
+| `packages/storage` | File storage port + S3       | AWS SDK (S3 / R2)                   |
+| `packages/ui`      | Shared Vue components        | Vue 3, Reka UI (headless behaviour) |
 
 - Internal packages are consumed as TypeScript source (`exports` → `./src/index.ts`), no build step. Depend on them with `workspace:*`.
 - `@kadr/shared` must stay framework-free (no Vue, Fastify, Drizzle). All apps (admin, gallery, portfolio) share one UI system: `@kadr/ui`. No third-party styled component library (PrimeVue etc.).
@@ -270,6 +271,7 @@ export function initGalleryContainer(
 ### 4.11 Files
 
 - Photos are uploaded directly to object storage via presigned URLs; file bodies never go through the API.
+- The `FileStorage` port and its `S3FileStorage` implementation live in `@kadr/storage` (`packages/storage`), shared by api and worker. The layout of storage keys (`media-storage-keys.ts`) stays in api; the worker receives ready keys in job payloads.
 - Clients see generated previews; originals are served only for downloads.
 
 ---

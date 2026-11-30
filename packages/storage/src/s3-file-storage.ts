@@ -8,11 +8,12 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { chunk } from '@common/utils/chunk.ts';
+import { chunk } from './chunk.ts';
 import type {
   FileStorage,
   PresignDownloadInput,
   PresignUploadInput,
+  PutInput,
   StoredFile,
 } from './file-storage.ts';
 
@@ -90,6 +91,23 @@ export class S3FileStorage implements FileStorage {
       if (error instanceof NotFound) return null;
       throw error;
     }
+  }
+
+  async get(key: string): Promise<Uint8Array> {
+    const command = new GetObjectCommand({ Bucket: this.bucket, Key: key });
+    const output = await this.client.send(command);
+    if (!output.Body) throw new Error(`Storage object ${key} has no body`);
+    return output.Body.transformToByteArray();
+  }
+
+  async put(input: PutInput): Promise<void> {
+    const command = new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: input.key,
+      Body: input.body,
+      ContentType: input.contentType,
+    });
+    await this.client.send(command);
   }
 
   async delete(keys: string[]): Promise<void> {

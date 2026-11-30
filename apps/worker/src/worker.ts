@@ -13,8 +13,12 @@ export const buildWorker = async (
 ): Promise<Worker> => {
   const { container } = options;
   await container.dbProvider.ping();
+  container.jobRunner.start();
 
   return {
-    close: () => container.dbProvider.close(),
+    close: async () => {
+      await container.jobRunner.stop();
+      await container.dbProvider.close();
+    },
   };
 };
