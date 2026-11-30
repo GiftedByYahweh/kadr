@@ -1,7 +1,7 @@
 import { HttpStatusCode } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { PasswordHasher } from '@common/hashing/password-hasher.ts';
-import type { UnitOfWork } from '@db/unit-of-work.ts';
+import type { UnitOfWork } from '@kadr/db';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import type { SessionRepository } from '../repositories/session.repository.ts';
 import type { UserRepository } from '../repositories/user.repository.ts';

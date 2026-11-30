@@ -1,5 +1,5 @@
 import type { Session } from '../entities/session.entity.ts';
-import type { sessionsTable } from '../tables/sessions.table.ts';
+import type { sessionsTable } from '@kadr/db';
 
 type SessionRow = typeof sessionsTable.$inferSelect;
 

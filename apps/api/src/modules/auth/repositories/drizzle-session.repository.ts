@@ -1,9 +1,7 @@
 import { eq } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import { type DbProvider, firstRowOrThrow, sessionsTable } from '@kadr/db';
 import type { Session } from '../entities/session.entity.ts';
 import { sessionMapper } from '../mappers/session.mapper.ts';
-import { sessionsTable } from '../tables/sessions.table.ts';
 import type {
   CreateSessionData,
   SessionRepository,

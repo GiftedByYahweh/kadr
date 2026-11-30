@@ -1,16 +1,18 @@
 import { MediaStatus } from '@kadr/shared';
 import { and, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
-import { mediaTable } from '@common/media/tables/media.table.ts';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import {
+  type DbProvider,
+  firstRowOrThrow,
+  galleriesTable,
+  galleryMediaTable,
+  mediaTable,
+} from '@kadr/db';
 import type {
   Gallery,
   GalleryCounts,
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
-import { galleriesTable } from '../tables/galleries.table.ts';
-import { galleryMediaTable } from '../tables/gallery-media.table.ts';
 import type {
   CreateGalleryData,
   GalleryListFilter,

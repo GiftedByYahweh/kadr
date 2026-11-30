@@ -9,7 +9,7 @@ import type {
   GalleryCounts,
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
-import type { galleriesTable } from '../tables/galleries.table.ts';
+import type { galleriesTable } from '@kadr/db';
 
 type GalleryRow = typeof galleriesTable.$inferSelect;
 

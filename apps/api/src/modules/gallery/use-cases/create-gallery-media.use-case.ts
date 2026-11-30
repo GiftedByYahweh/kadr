@@ -16,7 +16,7 @@ import {
   mediaStorageKeys,
 } from '@common/storage/media-storage-keys.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
-import type { UnitOfWork } from '@db/unit-of-work.ts';
+import type { UnitOfWork } from '@kadr/db';
 import type {
   CreateGalleryMediaData,
   GalleryMediaRepository,

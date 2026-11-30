@@ -1,6 +1,5 @@
 import { loadAppConfig } from '@config';
-import { DbProvider } from '@db/db.provider.ts';
-import { AsyncTxContext } from '@db/tx-context.ts';
+import { AsyncTxContext, DbProvider } from '@kadr/db';
 import { ConsoleLogger } from '@kadr/shared';
 
 const MIGRATE_TAG = 'Migrate';

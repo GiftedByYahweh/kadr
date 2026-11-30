@@ -1,9 +1,7 @@
 import { eq } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import { type DbProvider, firstRowOrThrow, usersTable } from '@kadr/db';
 import type { User } from '../entities/user.entity.ts';
 import { userMapper } from '../mappers/user.mapper.ts';
-import { usersTable } from '../tables/users.table.ts';
 import type { CreateUserData, UserRepository } from './user.repository.ts';
 
 export class DrizzleUserRepository implements UserRepository {

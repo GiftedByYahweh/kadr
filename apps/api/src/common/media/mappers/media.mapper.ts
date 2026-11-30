@@ -1,5 +1,5 @@
 import type { Media } from '../entities/media.entity.ts';
-import type { mediaTable } from '../tables/media.table.ts';
+import type { mediaTable } from '@kadr/db';
 
 type MediaRow = typeof mediaTable.$inferSelect;
 

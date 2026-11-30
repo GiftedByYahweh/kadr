@@ -1,10 +1,12 @@
 import { and, asc, count, eq, inArray, max } from 'drizzle-orm';
-import { mediaTable } from '@common/media/tables/media.table.ts';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
+import {
+  type DbProvider,
+  firstRowOrThrow,
+  galleryMediaTable,
+  mediaTable,
+} from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
-import { galleryMediaTable } from '../tables/gallery-media.table.ts';
 import type {
   CreateGalleryMediaData,
   GalleryMediaRepository,

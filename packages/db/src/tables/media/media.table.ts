@@ -9,8 +9,8 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { pgEnumValues } from '@db/pg-enum-values.ts';
-import { usersTable } from '@modules/auth/tables/users.table.ts';
+import { pgEnumValues } from '../../pg-enum-values.ts';
+import { usersTable } from '../auth/users.table.ts';
 
 export const mediaStatusEnum = pgEnum(
   'media_status',

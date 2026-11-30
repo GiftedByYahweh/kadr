@@ -7,9 +7,7 @@ import { S3FileStorage } from '@common/storage/s3-file-storage.ts';
 import { CryptoTokenService } from '@common/tokens/crypto-token-service.ts';
 import type { TokenService } from '@common/tokens/token-service.ts';
 import type { AppConfig } from '@config';
-import { DbProvider } from '@db/db.provider.ts';
-import { AsyncTxContext } from '@db/tx-context.ts';
-import { UnitOfWork } from '@db/unit-of-work.ts';
+import { AsyncTxContext, DbProvider, UnitOfWork } from '@kadr/db';
 import type { Logger } from '@kadr/shared';
 
 export interface InfrastructureContainer {

@@ -8,7 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { mediaTable } from '@common/media/tables/media.table.ts';
+import { mediaTable } from '../media/media.table.ts';
 import { galleriesTable } from './galleries.table.ts';
 
 export const galleryMediaTable = pgTable(

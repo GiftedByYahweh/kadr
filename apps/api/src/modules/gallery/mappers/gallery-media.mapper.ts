@@ -1,9 +1,8 @@
 import type { AdminGalleryMediaDto } from '@kadr/shared';
 import { mediaMapper } from '@common/media/mappers/media.mapper.ts';
-import type { mediaTable } from '@common/media/tables/media.table.ts';
+import type { galleryMediaTable, mediaTable } from '@kadr/db';
 import { toIsoOrNull } from '@common/utils/date.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
-import type { galleryMediaTable } from '../tables/gallery-media.table.ts';
 
 interface GalleryMediaRow {
   galleryMedia: typeof galleryMediaTable.$inferSelect;

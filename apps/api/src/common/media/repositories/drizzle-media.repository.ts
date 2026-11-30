@@ -1,8 +1,6 @@
 import type { MediaStatus } from '@kadr/shared';
 import { and, count, eq, inArray } from 'drizzle-orm';
-import type { DbProvider } from '@db/db.provider.ts';
-import { firstRowOrThrow } from '@db/helpers.ts';
-import { mediaTable } from '../tables/media.table.ts';
+import { type DbProvider, firstRowOrThrow, mediaTable } from '@kadr/db';
 import type { CreateMediaData, MediaRepository } from './media.repository.ts';
 
 export class DrizzleMediaRepository implements MediaRepository {
