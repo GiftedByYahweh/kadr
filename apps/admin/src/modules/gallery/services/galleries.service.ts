@@ -19,6 +19,7 @@ import type {
   DeleteGalleryInput,
   DeleteGalleryMediaInput,
   GalleryMediaInput,
+  MoveGalleryMediaInput,
   GalleryMediaQuery,
   GalleryListQuery,
   GallerySettingsInput,
@@ -173,6 +174,13 @@ export const galleriesService = {
       .replace(ID_PARAM, input.galleryId)
       .replace(MEDIA_ID_PARAM, input.mediaId);
     return unwrap(await http.get<AdminGalleryCommentDto[]>(path));
+  },
+
+  moveMedia: async (input: MoveGalleryMediaInput): Promise<void> => {
+    const path = AdminApiRoutes.galleries.mediaPosition
+      .replace(ID_PARAM, input.galleryId)
+      .replace(MEDIA_ID_PARAM, input.mediaId);
+    unwrap(await http.patch<null>(path, { afterMediaId: input.afterMediaId }));
   },
 
   setCover: async (input: GalleryMediaInput): Promise<void> => {

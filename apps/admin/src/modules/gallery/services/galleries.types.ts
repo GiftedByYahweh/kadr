@@ -19,6 +19,12 @@ export interface GalleryMediaInput {
   mediaId: string;
 }
 
+export interface MoveGalleryMediaInput {
+  galleryId: string;
+  mediaId: string;
+  afterMediaId: string | null;
+}
+
 export interface DeleteGalleryMediaInput {
   galleryId: string;
   mediaIds: string[];

@@ -6,6 +6,8 @@ import DeleteMediaDialog from './DeleteMediaDialog.vue';
 import MediaTile from './MediaTile.vue';
 import MediaViewer from './MediaViewer.vue';
 import { useGalleryMedia } from '@/modules/gallery/composables/useGalleryQueries.ts';
+import { useMediaReorder } from '@/modules/gallery/composables/useMediaReorder.ts';
+import { DropSide } from '@/modules/gallery/domain/media-order.ts';
 
 const props = defineProps<{
   galleryId: string;
@@ -22,6 +24,21 @@ const media = computed(() => {
   const pages = list.data.value?.pages ?? [];
   return pages.flatMap((page) => page.items);
 });
+const reorder = useMediaReorder(toRef(props, 'galleryId'), media);
+const failure = computed(
+  () => actionError.value || (reorder.error.value?.message ?? ''),
+);
+
+function dropClass(id: string) {
+  const target = reorder.target.value;
+  return {
+    'media-grid__item--dragging': reorder.draggedId.value === id,
+    'media-grid__item--drop-before':
+      target?.id === id && target.side === DropSide.BEFORE,
+    'media-grid__item--drop-after':
+      target?.id === id && target.side === DropSide.AFTER,
+  };
+}
 
 function deleteFromViewer(item: AdminGalleryMediaDto) {
   viewerMediaId.value = null;
@@ -41,8 +58,8 @@ function deleteFromViewer(item: AdminGalleryMediaDto) {
   />
 
   <div v-else class="media-grid">
-    <p v-if="actionError" class="notice notice--danger" role="alert">
-      {{ actionError }}
+    <p v-if="failure" class="notice notice--danger" role="alert">
+      {{ failure }}
     </p>
     <div class="card-grid">
       <MediaTile
@@ -50,6 +67,12 @@ function deleteFromViewer(item: AdminGalleryMediaDto) {
         :key="item.id"
         :gallery-id="galleryId"
         :media="item"
+        :draggable="!liked"
+        :class="dropClass(item.id)"
+        @dragstart="reorder.onDragStart($event, item.id)"
+        @dragover="reorder.onDragOver($event, item.id)"
+        @drop="reorder.onDrop($event)"
+        @dragend="reorder.onDragEnd()"
         @error="actionError = $event"
         @open="viewerMediaId = item.id"
       />
@@ -91,5 +114,17 @@ function deleteFromViewer(item: AdminGalleryMediaDto) {
 
 .media-grid__more {
   align-self: center;
+}
+
+.media-grid__item--dragging {
+  opacity: var(--disabled-dim);
+}
+
+.media-grid__item--drop-before {
+  box-shadow: calc(var(--space-1) * -1) 0 0 var(--color-accent);
+}
+
+.media-grid__item--drop-after {
+  box-shadow: var(--space-1) 0 0 var(--color-accent);
 }
 </style>
