@@ -6,6 +6,7 @@ import {
   type AdminGalleryListPageDto,
   type AdminGalleryMediaDto,
   type CursorPageDto,
+  type LikedMediaNamesDto,
   type MediaOriginalDto,
   type MediaUploadTargetDto,
   type ApiResponse,
@@ -64,6 +65,7 @@ function listUrl(query: GalleryListQuery): string {
 function mediaListUrl(query: GalleryMediaQuery): string {
   const params = new URLSearchParams({ limit: String(query.limit) });
   if (query.cursor !== null) params.set('cursor', query.cursor);
+  if (query.liked) params.set('liked', String(query.liked));
   const path = AdminApiRoutes.galleries.media.replace(
     ID_PARAM,
     query.galleryId,
@@ -152,6 +154,15 @@ export const galleriesService = {
       input.galleryId,
     );
     unwrap(await http.post<null>(path, { mediaIds: input.mediaIds }));
+  },
+
+  likedMediaNames: async (galleryId: string): Promise<string[]> => {
+    const path = AdminApiRoutes.galleries.likedMediaNames.replace(
+      ID_PARAM,
+      galleryId,
+    );
+    const liked = unwrap(await http.get<LikedMediaNamesDto>(path));
+    return liked.names;
   },
 
   setCover: async (input: GalleryMediaInput): Promise<void> => {

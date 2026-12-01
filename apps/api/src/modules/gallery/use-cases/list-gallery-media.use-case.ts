@@ -32,7 +32,7 @@ export class ListGalleryMediaUseCase implements UseCase<
   async execute(
     input: ListGalleryMediaInput,
   ): Promise<CursorPageDto<AdminGalleryMediaDto>> {
-    const { galleryId, userId, limit, cursor } = input;
+    const { galleryId, userId, limit, cursor, liked } = input;
     const gallery = await this.galleryRepository.findOwnedWithStats({
       id: galleryId,
       userId,
@@ -43,10 +43,14 @@ export class ListGalleryMediaUseCase implements UseCase<
     const [rows, total] = await Promise.all([
       this.galleryMediaRepository.listInGallery({
         galleryId: gallery.id,
+        likedOnly: liked,
         after,
         limit: keysetPage.fetchLimit(limit),
       }),
-      this.galleryMediaRepository.countInGallery({ galleryId: gallery.id }),
+      this.galleryMediaRepository.countInGallery({
+        galleryId: gallery.id,
+        likedOnly: liked,
+      }),
     ]);
     const page = keysetPage.of(rows, limit);
 

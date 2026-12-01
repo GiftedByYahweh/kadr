@@ -11,6 +11,7 @@ import type { CreateGalleryUseCase } from '../use-cases/create-gallery.use-case.
 import type { DeleteGalleryUseCase } from '../use-cases/delete-gallery.use-case.ts';
 import type { GetMediaOriginalUseCase } from '../use-cases/get-media-original.use-case.ts';
 import type { DeleteGalleryMediaUseCase } from '../use-cases/delete-gallery-media.use-case.ts';
+import type { GetLikedMediaNamesUseCase } from '../use-cases/get-liked-media-names.use-case.ts';
 import type { MoveGalleryMediaUseCase } from '../use-cases/move-gallery-media.use-case.ts';
 import type { SetGalleryCoverUseCase } from '../use-cases/set-gallery-cover.use-case.ts';
 import type { ListGalleryMediaUseCase } from '../use-cases/list-gallery-media.use-case.ts';
@@ -40,6 +41,7 @@ export interface GalleryRoutesOptions {
   setGalleryCover: SetGalleryCoverUseCase;
   deleteGalleryMedia: DeleteGalleryMediaUseCase;
   moveGalleryMedia: MoveGalleryMediaUseCase;
+  getLikedMediaNames: GetLikedMediaNamesUseCase;
   authGuard: AuthGuard;
 }
 
@@ -59,6 +61,7 @@ export function galleryRoutes(
     registerMediaRoutes(server, options, guard);
     registerMediaEditRoutes(server, options, guard);
     registerMediaOrderRoutes(server, options, guard);
+    registerSelectionRoutes(server, options, guard);
     done();
   };
 }
@@ -246,6 +249,7 @@ function registerMediaRoutes(
         userId: auth.userId,
         limit: request.query.limit,
         cursor: request.query.cursor,
+        liked: request.query.liked,
       });
     },
   );
@@ -314,6 +318,24 @@ function registerMediaOrderRoutes(
         userId: auth.userId,
       });
       return null;
+    },
+  );
+}
+
+function registerSelectionRoutes(
+  server: GalleryServer,
+  options: GalleryRoutesOptions,
+  guard: Guard,
+) {
+  server.get(
+    AdminApiRoutes.galleries.likedMediaNames,
+    { onRequest: guard, schema: galleryRouteSchemas.byId },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      return options.getLikedMediaNames.execute({
+        galleryId: request.params.id,
+        userId: auth.userId,
+      });
     },
   );
 }

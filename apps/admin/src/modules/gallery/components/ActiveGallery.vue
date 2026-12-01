@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import type { AdminGalleryDto } from '@kadr/shared';
-import {
-  AppAlertDialog,
-  AppDropdownMenu,
-  AppEmptyState,
-  AppTabs,
-} from '@kadr/ui';
+import { AppAlertDialog, AppDropdownMenu, AppTabs } from '@kadr/ui';
 import { computed, ref } from 'vue';
 import DeleteGalleryDialog from './DeleteGalleryDialog.vue';
 import GalleryFormDialog from './GalleryFormDialog.vue';
 import GalleryHeader from './GalleryHeader.vue';
 import GallerySummary from './GallerySummary.vue';
+import CopyLikedNamesButton from './CopyLikedNamesButton.vue';
 import MediaGrid from './MediaGrid.vue';
 import {
   GALLERY_ACTIONS,
@@ -66,11 +62,12 @@ const emptyText = computed(() =>
     ? 'Клієнт ще нічого не обрав'
     : 'Фото ще не завантажені',
 );
+const namesError = ref('');
 const actionError = computed(
   () =>
     trash.error.value?.message ??
     regenerate.error.value?.message ??
-    copyError.value,
+    (copyError.value || namesError.value),
 );
 
 function onAction(action: GalleryAction) {
@@ -144,12 +141,18 @@ function confirmRegenerate() {
       label="Фільтр медіа"
       :items="MEDIA_FILTERS"
     >
+      <template #aside>
+        <CopyLikedNamesButton
+          v-if="filter === MediaFilter.LIKED && gallery.likedCount > 0"
+          :gallery-id="gallery.id"
+          @error="namesError = $event"
+        />
+      </template>
       <MediaGrid
-        v-if="filter === MediaFilter.ALL"
         :gallery-id="gallery.id"
+        :liked="filter === MediaFilter.LIKED"
         :empty-text="emptyText"
       />
-      <AppEmptyState v-else icon="icon--image" :title="emptyText" />
     </AppTabs>
 
     <GalleryFormDialog

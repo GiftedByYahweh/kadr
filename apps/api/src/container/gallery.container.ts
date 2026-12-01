@@ -11,6 +11,7 @@ import {
   DrizzleGalleryRepository,
   galleryRoutes,
   GetGalleryUseCase,
+  GetLikedMediaNamesUseCase,
   GetMediaOriginalUseCase,
   ListGalleriesUseCase,
   ListGalleryMediaUseCase,
@@ -89,12 +90,17 @@ function initMediaUseCases(
     galleryRepository,
     galleryMediaRepository,
   );
+  const getLikedMediaNames = new GetLikedMediaNamesUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+  );
   return {
     listGalleryMedia,
     getMediaOriginal,
     setGalleryCover,
     deleteGalleryMedia,
     moveGalleryMedia,
+    getLikedMediaNames,
   };
 }
 
@@ -204,6 +210,7 @@ export function initGalleryContainer(
     setGalleryCover: media.setGalleryCover,
     deleteGalleryMedia: media.deleteGalleryMedia,
     moveGalleryMedia: media.moveGalleryMedia,
+    getLikedMediaNames: media.getLikedMediaNames,
     authGuard,
   });
 

@@ -18,6 +18,10 @@
   mask-image: url('../../icons/check.svg');
 }
 
+.icon--copy {
+  mask-image: url('../../icons/copy.svg');
+}
+
 .icon--close {
   mask-image: url('../../icons/close.svg');
 }

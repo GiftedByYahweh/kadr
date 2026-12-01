@@ -61,6 +61,10 @@ export interface MediaUploadTargetDto {
   uploadUrl: string;
 }
 
+export interface LikedMediaNamesDto {
+  names: string[];
+}
+
 export interface MediaOriginalDto {
   url: string;
 }

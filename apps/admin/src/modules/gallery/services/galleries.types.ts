@@ -11,6 +11,7 @@ export interface GalleryMediaQuery {
   galleryId: string;
   cursor: string | null;
   limit: number;
+  liked: boolean;
 }
 
 export interface GalleryMediaInput {

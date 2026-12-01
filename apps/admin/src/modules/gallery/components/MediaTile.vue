@@ -16,8 +16,8 @@ const isPending = computed(() => isPendingMedia(media));
 </script>
 
 <template>
-  <article class="media-tile" :title="media.originalName">
-    <header class="media-tile__header">
+  <article class="card" :title="media.originalName">
+    <header class="card__header">
       <div class="media-tile__marks">
         <span
           v-if="media.isCover"
@@ -43,7 +43,7 @@ const isPending = computed(() => isPendingMedia(media));
       />
     </header>
 
-    <div class="media-tile__frame">
+    <div class="card__frame">
       <PhotoCard
         v-if="media.previewUrl"
         :src="media.previewUrl"
@@ -63,25 +63,6 @@ const isPending = computed(() => isPendingMedia(media));
 </template>
 
 <style scoped>
-.media-tile {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-}
-
-.media-tile__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
 .media-tile__marks {
   display: flex;
   align-items: center;
@@ -94,11 +75,6 @@ const isPending = computed(() => isPendingMedia(media));
 
 .media-tile__liked {
   color: var(--color-accent);
-}
-
-.media-tile__frame {
-  aspect-ratio: 3 / 4;
-  background: var(--color-muted);
 }
 
 .media-tile__placeholder {

@@ -4,6 +4,8 @@ import {
   type CursorPageDto,
 } from '@kadr/shared';
 
+export const LIKED_NAMES_SEPARATOR = ', ';
+
 const PENDING_STATUSES: readonly MediaStatus[] = [
   MediaStatus.UPLOADING,
   MediaStatus.PROCESSING,

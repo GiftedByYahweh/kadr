@@ -25,7 +25,7 @@ export const galleryQueryKeys = {
   ],
   counts: [GALLERIES_KEY, 'counts'],
   details: (id: string) => [GALLERIES_KEY, 'details', id],
-  media: (id: string) => [GALLERIES_KEY, 'media', id],
+  media: (id: string, liked: boolean) => [GALLERIES_KEY, 'media', id, liked],
 };
 
 export function useGalleryList(trashed: Ref<boolean>, search: Ref<string>) {
@@ -62,14 +62,17 @@ export function useGallery(id: Ref<string>) {
   });
 }
 
-export function useGalleryMedia(galleryId: Ref<string>) {
+export function useGalleryMedia(galleryId: Ref<string>, liked: Ref<boolean>) {
   return useInfiniteQuery({
-    queryKey: computed(() => galleryQueryKeys.media(galleryId.value)),
+    queryKey: computed(() =>
+      galleryQueryKeys.media(galleryId.value, liked.value),
+    ),
     queryFn: ({ pageParam }) =>
       galleriesService.listMedia({
         galleryId: galleryId.value,
         cursor: pageParam,
         limit: MEDIA_PAGE_SIZE,
+        liked: liked.value,
       }),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.pagination.nextCursor,

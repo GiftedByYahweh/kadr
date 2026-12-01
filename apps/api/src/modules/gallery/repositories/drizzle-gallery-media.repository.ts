@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, max, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
@@ -13,6 +13,7 @@ import type {
   CreateManyInput,
   FindCoverInput,
   FindInGalleryInput,
+  FindLikedNamesInput,
   FindOneInGalleryInput,
   FindLastPositionInput,
   GalleryMediaRepository,
@@ -29,7 +30,12 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       .current()
       .select({ total: count() })
       .from(galleryMediaTable)
-      .where(eq(galleryMediaTable.galleryId, input.galleryId));
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          DrizzleGalleryMediaRepository.likedCondition(input.likedOnly),
+        ),
+      );
     return firstRowOrThrow(rows).total;
   }
 
@@ -139,6 +145,22 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     `);
   }
 
+  async findLikedNames(input: FindLikedNamesInput): Promise<string[]> {
+    const rows = await this.db
+      .current()
+      .select({ name: mediaTable.originalName })
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          isNotNull(galleryMediaTable.likedAt),
+        ),
+      )
+      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id));
+    return rows.map((row) => row.name);
+  }
+
   async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {
     const query = this.db
       .current()
@@ -147,12 +169,20 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .$dynamic();
     const rows = await keysetPaginationQuery.byPosition(query, {
-      where: eq(galleryMediaTable.galleryId, input.galleryId),
+      where: and(
+        eq(galleryMediaTable.galleryId, input.galleryId),
+        DrizzleGalleryMediaRepository.likedCondition(input.likedOnly),
+      ),
       position: galleryMediaTable.position,
       id: galleryMediaTable.id,
       cursor: input.after,
       limit: input.limit,
     });
     return rows.map((row) => galleryMediaMapper.toEntity(row));
+  }
+
+  private static likedCondition(likedOnly: boolean | undefined) {
+    if (likedOnly !== true) return undefined;
+    return isNotNull(galleryMediaTable.likedAt);
   }
 }

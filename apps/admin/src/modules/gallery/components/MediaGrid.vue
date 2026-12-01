@@ -4,9 +4,13 @@ import { computed, ref, toRef } from 'vue';
 import MediaTile from './MediaTile.vue';
 import { useGalleryMedia } from '@/modules/gallery/composables/useGalleryQueries.ts';
 
-const props = defineProps<{ galleryId: string; emptyText: string }>();
+const props = defineProps<{
+  galleryId: string;
+  liked: boolean;
+  emptyText: string;
+}>();
 
-const list = useGalleryMedia(toRef(props, 'galleryId'));
+const list = useGalleryMedia(toRef(props, 'galleryId'), toRef(props, 'liked'));
 const actionError = ref('');
 
 const media = computed(() => {
@@ -30,7 +34,7 @@ const media = computed(() => {
     <p v-if="actionError" class="notice notice--danger" role="alert">
       {{ actionError }}
     </p>
-    <div class="media-grid__tiles">
+    <div class="card-grid">
       <MediaTile
         v-for="item in media"
         :key="item.id"
@@ -56,12 +60,6 @@ const media = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-
-.media-grid__tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-  gap: var(--space-3);
 }
 
 .media-grid__more {
