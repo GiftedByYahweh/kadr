@@ -24,5 +24,6 @@ export const AdminApiRoutes = {
     mediaOriginal: `${ADMIN_GALLERY}/media/:mediaId/original`,
     mediaPosition: `${ADMIN_GALLERY}/media/:mediaId/position`,
     likedMediaNames: `${ADMIN_GALLERY}/media/liked/names`,
+    mediaComments: `${ADMIN_GALLERY}/media/:mediaId/comments`,
   },
 } as const;

@@ -2,7 +2,7 @@ import type { AdminGalleryListPageDto, ListGalleriesQuery } from '@kadr/shared';
 import type { FileStorage } from '@kadr/storage';
 import { pagination } from '@common/utils/pagination.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
-import { mediaPreviewUrlsBuilder } from '@common/media/media-preview-urls.builder.ts';
+import { mediaViewUrlsBuilder } from '@common/media/media-view-urls.builder.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -32,7 +32,7 @@ export class ListGalleriesUseCase implements UseCase<
     const page = pagination.slice(galleries, input.pageSize);
     const items = await Promise.all(
       page.items.map(async (gallery) => {
-        const coverUrl = await mediaPreviewUrlsBuilder.sign(
+        const coverUrl = await mediaViewUrlsBuilder.signPreview(
           this.fileStorage,
           gallery.cover,
         );

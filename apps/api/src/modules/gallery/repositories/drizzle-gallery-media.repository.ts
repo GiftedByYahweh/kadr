@@ -2,6 +2,7 @@ import { and, asc, count, eq, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
+  galleryCommentsTable,
   galleryMediaTable,
   keysetPaginationQuery,
   mediaTable,
@@ -23,6 +24,15 @@ import type {
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
+  private static readonly SELECTION = {
+    galleryMedia: galleryMediaTable,
+    media: mediaTable,
+    hasComments: sql<boolean>`exists (
+      select 1 from ${galleryCommentsTable}
+      where ${galleryCommentsTable.mediaId} = ${galleryMediaTable.id}
+    )`,
+  };
+
   constructor(private readonly db: DbProvider) {}
 
   async countInGallery(input: CountInGalleryInput): Promise<number> {
@@ -55,7 +65,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   async findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]> {
     const rows = await this.db
       .current()
-      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .select(DrizzleGalleryMediaRepository.SELECTION)
       .from(galleryMediaTable)
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
@@ -73,7 +83,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   ): Promise<GalleryMedia | null> {
     const rows = await this.db
       .current()
-      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .select(DrizzleGalleryMediaRepository.SELECTION)
       .from(galleryMediaTable)
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
@@ -90,7 +100,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   async findCover(input: FindCoverInput): Promise<GalleryMedia | null> {
     const rows = await this.db
       .current()
-      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .select(DrizzleGalleryMediaRepository.SELECTION)
       .from(galleryMediaTable)
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .where(
@@ -164,7 +174,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
   async listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]> {
     const query = this.db
       .current()
-      .select({ galleryMedia: galleryMediaTable, media: mediaTable })
+      .select(DrizzleGalleryMediaRepository.SELECTION)
       .from(galleryMediaTable)
       .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
       .$dynamic();

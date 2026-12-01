@@ -2,6 +2,7 @@ import {
   AdminApiRoutes,
   DomainErrorCode,
   type AdminGalleryCountsDto,
+  type AdminGalleryCommentDto,
   type AdminGalleryDto,
   type AdminGalleryListPageDto,
   type AdminGalleryMediaDto,
@@ -163,6 +164,15 @@ export const galleriesService = {
     );
     const liked = unwrap(await http.get<LikedMediaNamesDto>(path));
     return liked.names;
+  },
+
+  mediaComments: async (
+    input: GalleryMediaInput,
+  ): Promise<AdminGalleryCommentDto[]> => {
+    const path = AdminApiRoutes.galleries.mediaComments
+      .replace(ID_PARAM, input.galleryId)
+      .replace(MEDIA_ID_PARAM, input.mediaId);
+    return unwrap(await http.get<AdminGalleryCommentDto[]>(path));
   },
 
   setCover: async (input: GalleryMediaInput): Promise<void> => {

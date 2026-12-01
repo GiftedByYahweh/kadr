@@ -7,6 +7,7 @@ import {
   CreateGalleryUseCase,
   DeleteGalleryMediaUseCase,
   DeleteGalleryUseCase,
+  DrizzleGalleryCommentRepository,
   DrizzleGalleryMediaRepository,
   DrizzleGalleryRepository,
   galleryRoutes,
@@ -15,6 +16,7 @@ import {
   GetMediaOriginalUseCase,
   ListGalleriesUseCase,
   ListGalleryMediaUseCase,
+  ListMediaCommentsUseCase,
   MoveGalleryMediaUseCase,
   QueueMediaPreviewsUseCase,
   RegenerateShareTokenUseCase,
@@ -94,6 +96,14 @@ function initMediaUseCases(
     galleryRepository,
     galleryMediaRepository,
   );
+  const galleryCommentRepository = new DrizzleGalleryCommentRepository(
+    infrastructure.dbProvider,
+  );
+  const listMediaComments = new ListMediaCommentsUseCase(
+    galleryRepository,
+    galleryMediaRepository,
+    galleryCommentRepository,
+  );
   return {
     listGalleryMedia,
     getMediaOriginal,
@@ -101,6 +111,7 @@ function initMediaUseCases(
     deleteGalleryMedia,
     moveGalleryMedia,
     getLikedMediaNames,
+    listMediaComments,
   };
 }
 
@@ -211,6 +222,7 @@ export function initGalleryContainer(
     deleteGalleryMedia: media.deleteGalleryMedia,
     moveGalleryMedia: media.moveGalleryMedia,
     getLikedMediaNames: media.getLikedMediaNames,
+    listMediaComments: media.listMediaComments,
     authGuard,
   });
 

@@ -10,7 +10,7 @@ const { galleryId, media } = defineProps<{
   media: AdminGalleryMediaDto;
 }>();
 
-const emit = defineEmits<{ error: [message: string] }>();
+const emit = defineEmits<{ error: [message: string]; open: [] }>();
 
 const isPending = computed(() => isPendingMedia(media));
 </script>
@@ -35,6 +35,15 @@ const isPending = computed(() => isPendingMedia(media));
         >
           <span class="icon icon--s icon--heart-filled" />
         </span>
+        <span
+          v-if="media.hasComments"
+          class="icon-circle"
+          role="img"
+          aria-label="Є коментарі клієнта"
+          title="Є коментарі клієнта"
+        >
+          <span class="icon icon--s icon--comment" />
+        </span>
       </div>
       <MediaActionsMenu
         :gallery-id="galleryId"
@@ -43,7 +52,22 @@ const isPending = computed(() => isPendingMedia(media));
       />
     </header>
 
-    <div class="card__frame">
+    <button
+      v-if="media.originalUrl"
+      type="button"
+      class="card__frame media-tile__open"
+      :data-viewer-id="media.id"
+      :aria-label="`Відкрити ${media.originalName}`"
+      @click="emit('open')"
+    >
+      <PhotoCard
+        v-if="media.previewUrl"
+        :src="media.previewUrl"
+        :alt="media.originalName"
+        shape="portrait"
+      />
+    </button>
+    <div v-else class="card__frame">
       <PhotoCard
         v-if="media.previewUrl"
         :src="media.previewUrl"
@@ -63,6 +87,14 @@ const isPending = computed(() => isPendingMedia(media));
 </template>
 
 <style scoped>
+.media-tile__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  cursor: zoom-in;
+}
+
 .media-tile__marks {
   display: flex;
   align-items: center;

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import type { AdminGalleryMediaDto } from '@kadr/shared';
 import { AppEmptyState } from '@kadr/ui';
 import { computed, ref, toRef } from 'vue';
+import DeleteMediaDialog from './DeleteMediaDialog.vue';
 import MediaTile from './MediaTile.vue';
+import MediaViewer from './MediaViewer.vue';
 import { useGalleryMedia } from '@/modules/gallery/composables/useGalleryQueries.ts';
 
 const props = defineProps<{
@@ -12,11 +15,18 @@ const props = defineProps<{
 
 const list = useGalleryMedia(toRef(props, 'galleryId'), toRef(props, 'liked'));
 const actionError = ref('');
+const viewerMediaId = ref<string | null>(null);
+const deleteTarget = ref<AdminGalleryMediaDto | null>(null);
 
 const media = computed(() => {
   const pages = list.data.value?.pages ?? [];
   return pages.flatMap((page) => page.items);
 });
+
+function deleteFromViewer(item: AdminGalleryMediaDto) {
+  viewerMediaId.value = null;
+  deleteTarget.value = item;
+}
 </script>
 
 <template>
@@ -41,6 +51,7 @@ const media = computed(() => {
         :gallery-id="galleryId"
         :media="item"
         @error="actionError = $event"
+        @open="viewerMediaId = item.id"
       />
     </div>
     <button
@@ -52,6 +63,22 @@ const media = computed(() => {
     >
       Показати ще
     </button>
+    <MediaViewer
+      v-if="viewerMediaId !== null"
+      :gallery-id="galleryId"
+      :media="media"
+      :start-id="viewerMediaId"
+      @error="actionError = $event"
+      @delete="deleteFromViewer"
+      @close="viewerMediaId = null"
+    />
+    <DeleteMediaDialog
+      v-if="deleteTarget"
+      :gallery-id="galleryId"
+      :media="deleteTarget"
+      @error="actionError = $event"
+      @close="deleteTarget = null"
+    />
   </div>
 </template>
 

@@ -24,3 +24,24 @@ export function hasPendingMedia(
   }
   return false;
 }
+
+const FALLBACK_WIDTH = 1200;
+const FALLBACK_HEIGHT = 1600;
+
+export interface MediaViewerItem {
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export function viewerItem(media: AdminGalleryMediaDto): MediaViewerItem {
+  return {
+    id: media.id,
+    src: media.originalUrl ?? '',
+    width: media.width ?? FALLBACK_WIDTH,
+    height: media.height ?? FALLBACK_HEIGHT,
+    alt: media.originalName,
+  };
+}

@@ -26,6 +26,12 @@ export const galleryQueryKeys = {
   counts: [GALLERIES_KEY, 'counts'],
   details: (id: string) => [GALLERIES_KEY, 'details', id],
   media: (id: string, liked: boolean) => [GALLERIES_KEY, 'media', id, liked],
+  comments: (galleryId: string, mediaId: string) => [
+    GALLERIES_KEY,
+    'comments',
+    galleryId,
+    mediaId,
+  ],
 };
 
 export function useGalleryList(trashed: Ref<boolean>, search: Ref<string>) {
@@ -81,6 +87,23 @@ export function useGalleryMedia(galleryId: Ref<string>, liked: Ref<boolean>) {
       const isPending = hasPendingMedia(pages);
       return isPending ? PENDING_MEDIA_REFRESH_MS : false;
     },
+  });
+}
+
+export function useMediaComments(
+  galleryId: Ref<string>,
+  mediaId: Ref<string | null>,
+) {
+  return useQuery({
+    queryKey: computed(() =>
+      galleryQueryKeys.comments(galleryId.value, mediaId.value ?? ''),
+    ),
+    queryFn: () =>
+      galleriesService.mediaComments({
+        galleryId: galleryId.value,
+        mediaId: mediaId.value ?? '',
+      }),
+    enabled: computed(() => mediaId.value !== null),
   });
 }
 

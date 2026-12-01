@@ -3,7 +3,7 @@ import type { FileStorage } from '@kadr/storage';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import { galleryService } from '../gallery.service.ts';
-import { mediaPreviewUrlsBuilder } from '@common/media/media-preview-urls.builder.ts';
+import { mediaViewUrlsBuilder } from '@common/media/media-view-urls.builder.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -28,7 +28,7 @@ export class GetGalleryUseCase implements UseCase<
       userId: input.userId,
     });
     if (gallery === null) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
-    const coverUrl = await mediaPreviewUrlsBuilder.sign(
+    const coverUrl = await mediaViewUrlsBuilder.signPreview(
       this.fileStorage,
       gallery.cover,
     );

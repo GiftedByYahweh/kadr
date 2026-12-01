@@ -11,6 +11,7 @@ import type { CreateGalleryUseCase } from '../use-cases/create-gallery.use-case.
 import type { DeleteGalleryUseCase } from '../use-cases/delete-gallery.use-case.ts';
 import type { GetMediaOriginalUseCase } from '../use-cases/get-media-original.use-case.ts';
 import type { DeleteGalleryMediaUseCase } from '../use-cases/delete-gallery-media.use-case.ts';
+import type { ListMediaCommentsUseCase } from '../use-cases/list-media-comments.use-case.ts';
 import type { GetLikedMediaNamesUseCase } from '../use-cases/get-liked-media-names.use-case.ts';
 import type { MoveGalleryMediaUseCase } from '../use-cases/move-gallery-media.use-case.ts';
 import type { SetGalleryCoverUseCase } from '../use-cases/set-gallery-cover.use-case.ts';
@@ -42,6 +43,7 @@ export interface GalleryRoutesOptions {
   deleteGalleryMedia: DeleteGalleryMediaUseCase;
   moveGalleryMedia: MoveGalleryMediaUseCase;
   getLikedMediaNames: GetLikedMediaNamesUseCase;
+  listMediaComments: ListMediaCommentsUseCase;
   authGuard: AuthGuard;
 }
 
@@ -334,6 +336,18 @@ function registerSelectionRoutes(
       const auth = AuthGuard.getAuth(request);
       return options.getLikedMediaNames.execute({
         galleryId: request.params.id,
+        userId: auth.userId,
+      });
+    },
+  );
+  server.get(
+    AdminApiRoutes.galleries.mediaComments,
+    { onRequest: guard, schema: galleryRouteSchemas.mediaComments },
+    async (request) => {
+      const auth = AuthGuard.getAuth(request);
+      return options.listMediaComments.execute({
+        galleryId: request.params.id,
+        galleryMediaId: request.params.mediaId,
         userId: auth.userId,
       });
     },
