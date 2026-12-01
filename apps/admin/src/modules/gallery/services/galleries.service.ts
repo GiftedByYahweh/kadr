@@ -7,11 +7,13 @@ import {
   type AdminGalleryMediaDto,
   type CursorPageDto,
   type MediaOriginalDto,
+  type MediaUploadTargetDto,
   type ApiResponse,
 } from '@kadr/shared';
 import { http } from '@kadr/shared/http';
 import { GENERIC_ERROR_MESSAGE } from '@/shared/services/error-messages.ts';
 import type {
+  ConfirmMediaUploadsInput,
   DeleteGalleryInput,
   DeleteGalleryMediaInput,
   GalleryMediaInput,
@@ -19,6 +21,7 @@ import type {
   GalleryListQuery,
   GallerySettingsInput,
   RestoreGalleryInput,
+  StartMediaUploadsInput,
   UpdateGalleryInput,
 } from './galleries.types.ts';
 
@@ -34,6 +37,10 @@ const GALLERY_ERROR_MESSAGES: Partial<Record<number, string>> = {
   [DomainErrorCode.GALLERY_EXPIRY_IN_PAST]: 'Дата доступу вже минула',
   [DomainErrorCode.GALLERY_MEDIA_NOT_FOUND]: 'Фото не знайдено',
   [DomainErrorCode.MEDIA_NOT_READY]: 'Фото ще завантажується',
+  [DomainErrorCode.GALLERY_MEDIA_LIMIT]: 'У галереї вже максимум фото',
+  [DomainErrorCode.PENDING_UPLOADS_LIMIT]:
+    'Забагато незавершених завантажень, спробуйте пізніше',
+  [DomainErrorCode.MEDIA_UPLOAD_NOT_FOUND]: 'Файл не дійшов до сховища',
 };
 
 function unwrap<T>(response: ApiResponse<T>): T {
@@ -124,6 +131,28 @@ export const galleriesService = {
     unwrap(
       await http.get<CursorPageDto<AdminGalleryMediaDto>>(mediaListUrl(query)),
     ),
+
+  startMediaUploads: async (
+    input: StartMediaUploadsInput,
+  ): Promise<MediaUploadTargetDto[]> => {
+    const path = AdminApiRoutes.galleries.mediaUploads.replace(
+      ID_PARAM,
+      input.galleryId,
+    );
+    return unwrap(
+      await http.post<MediaUploadTargetDto[]>(path, { files: input.files }),
+    );
+  },
+
+  confirmMediaUploads: async (
+    input: ConfirmMediaUploadsInput,
+  ): Promise<void> => {
+    const path = AdminApiRoutes.galleries.media.replace(
+      ID_PARAM,
+      input.galleryId,
+    );
+    unwrap(await http.post<null>(path, { mediaIds: input.mediaIds }));
+  },
 
   setCover: async (input: GalleryMediaInput): Promise<void> => {
     const path = AdminApiRoutes.galleries.cover.replace(

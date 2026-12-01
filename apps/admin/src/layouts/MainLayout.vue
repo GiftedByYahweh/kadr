@@ -105,6 +105,19 @@ const logout = useMutation({
   padding: var(--space-6) var(--space-7);
 }
 
+@media (min-width: 800px) {
+  .main-layout {
+    flex-wrap: nowrap;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .main-layout__content {
+    overflow-y: auto;
+  }
+}
+
 .sidebar {
   flex: 1 1 240px;
   max-width: 260px;

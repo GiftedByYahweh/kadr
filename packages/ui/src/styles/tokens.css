@@ -96,6 +96,7 @@
   --disabled-dim: 0.5;
 
   --z-header: 10;
+  --z-floating: 50;
   --z-viewer: 100;
   --z-dialog: 200;
   --z-menu: 300;

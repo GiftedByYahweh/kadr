@@ -35,3 +35,11 @@ const gallery = useGallery(galleryId);
     </AppEmptyState>
   </section>
 </template>
+
+<style scoped>
+.gallery-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+</style>

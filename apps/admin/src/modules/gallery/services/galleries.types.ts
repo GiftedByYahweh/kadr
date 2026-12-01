@@ -23,6 +23,22 @@ export interface DeleteGalleryMediaInput {
   mediaIds: string[];
 }
 
+export interface UploadFileInput {
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export interface StartMediaUploadsInput {
+  galleryId: string;
+  files: UploadFileInput[];
+}
+
+export interface ConfirmMediaUploadsInput {
+  galleryId: string;
+  mediaIds: string[];
+}
+
 export interface GallerySettingsInput {
   title: string;
   expiresAt: string | null;

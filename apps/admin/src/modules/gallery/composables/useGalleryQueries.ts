@@ -15,7 +15,7 @@ const FIRST_PAGE = 1;
 const MEDIA_PAGE_SIZE = 60;
 const PENDING_MEDIA_REFRESH_MS = 3000;
 
-const galleryQueryKeys = {
+export const galleryQueryKeys = {
   all: [GALLERIES_KEY],
   list: (trashed: boolean, search: string) => [
     GALLERIES_KEY,

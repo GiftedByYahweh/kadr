@@ -77,7 +77,12 @@ const emptyState = computed(() => {
   <section class="galleries">
     <h1 class="visually-hidden">Галереї</h1>
 
-    <AppTabs v-model="tab" label="Статус галерей" :items="tabs">
+    <AppTabs
+      v-model="tab"
+      class="tabs--fill"
+      label="Статус галерей"
+      :items="tabs"
+    >
       <template #aside>
         <div class="galleries__tools">
           <label class="galleries__search">
@@ -151,6 +156,7 @@ const emptyState = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  height: 100%;
 }
 
 .galleries__tools {
