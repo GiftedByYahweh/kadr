@@ -8,10 +8,16 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui';
 
-const { items, label, icon } = defineProps<{
+const {
+  items,
+  label,
+  icon,
+  triggerClass = 'btn btn--icon',
+} = defineProps<{
   items: { value: T; label: string; danger: boolean; separated: boolean }[];
   label: string;
   icon: string;
+  triggerClass?: string;
 }>();
 
 const emit = defineEmits<{ select: [value: T] }>();
@@ -20,7 +26,7 @@ const emit = defineEmits<{ select: [value: T] }>();
 <template>
   <DropdownMenuRoot :modal="false">
     <DropdownMenuTrigger
-      class="btn btn--icon"
+      :class="triggerClass"
       :aria-label="label"
       :title="label"
     >

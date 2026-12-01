@@ -1,5 +1,14 @@
 import { MediaStatus } from '@kadr/shared';
-import { and, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  ne,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
@@ -129,15 +138,15 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .select({
         gallery: galleriesTable,
         mediaCount: DrizzleGalleryRepository.countMediaWhere(
-          eq(mediaTable.status, MediaStatus.READY),
+          ne(mediaTable.status, MediaStatus.UPLOADING),
         ),
         likedCount: DrizzleGalleryRepository.countMediaWhere(
           and(
-            eq(mediaTable.status, MediaStatus.READY),
+            ne(mediaTable.status, MediaStatus.UPLOADING),
             isNotNull(galleryMediaTable.likedAt),
           ),
         ),
-        coverStorageKey: DrizzleGalleryRepository.coverStorageKey(),
+        cover: DrizzleGalleryRepository.cover(),
       })
       .from(galleriesTable)
       .leftJoin(
@@ -149,13 +158,16 @@ export class DrizzleGalleryRepository implements GalleryRepository {
       .$dynamic();
   }
 
-  private static coverStorageKey() {
-    return sql<string | null>`(
-      select ${mediaTable.storageKey}
+  private static cover() {
+    return sql<GalleryWithStats['cover']>`(
+      select json_build_object(
+        'storageKey', ${mediaTable.storageKey},
+        'status', ${mediaTable.status}
+      )
       from ${galleryMediaTable}
       join ${mediaTable} on ${mediaTable.id} = ${galleryMediaTable.mediaId}
       where ${galleryMediaTable.galleryId} = ${galleriesTable.id}
-        and ${mediaTable.status} = ${MediaStatus.READY}
+        and ${mediaTable.status} <> ${MediaStatus.UPLOADING}
       order by ${galleryMediaTable.isCover} desc, ${galleryMediaTable.position}, ${galleryMediaTable.id}
       limit 1
     )`;

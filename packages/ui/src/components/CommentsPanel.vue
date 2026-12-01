@@ -11,6 +11,7 @@ export interface PanelComment {
 defineProps<{
   comments: PanelComment[];
   maxLength: number;
+  readonly?: boolean;
 }>();
 
 const emit = defineEmits<{ add: [text: string]; close: [] }>();
@@ -50,7 +51,11 @@ function submit() {
       </li>
     </ul>
     <p v-else class="comments-panel__empty text-muted">Ще немає коментарів</p>
-    <form class="comments-panel__form" @submit.prevent="submit">
+    <form
+      v-if="!readonly"
+      class="comments-panel__form"
+      @submit.prevent="submit"
+    >
       <input
         v-model="draft"
         class="comments-panel__input"

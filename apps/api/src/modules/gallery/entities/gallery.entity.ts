@@ -1,3 +1,4 @@
+import type { Media } from '@common/media/entities/media.entity.ts';
 import type { Currency } from '@kadr/shared';
 
 export interface Gallery {
@@ -18,7 +19,7 @@ export interface Gallery {
 export interface GalleryWithStats extends Gallery {
   mediaCount: number;
   likedCount: number;
-  coverStorageKey: string | null;
+  cover: Pick<Media, 'status' | 'storageKey'> | null;
 }
 
 export interface GalleryCounts {

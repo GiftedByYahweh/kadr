@@ -7,5 +7,6 @@ export interface GalleryMedia {
   likedAt: Date | null;
   isCover: boolean;
   createdAt: Date;
+  hasComments: boolean;
   media: Media;
 }

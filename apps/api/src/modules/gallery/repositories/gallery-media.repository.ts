@@ -15,6 +15,7 @@ export interface FindInGalleryInput {
 
 export interface ListInGalleryInput {
   galleryId: string;
+  likedOnly: boolean;
   after: PositionCursor | null;
   limit: number;
 }
@@ -42,6 +43,11 @@ export interface MoveAfterInput {
 
 export interface CountInGalleryInput {
   galleryId: string;
+  likedOnly?: boolean;
+}
+
+export interface FindLikedNamesInput {
+  galleryId: string;
 }
 
 export interface FindLastPositionInput {
@@ -59,6 +65,7 @@ export interface GalleryMediaRepository {
   findInGallery(input: FindInGalleryInput): Promise<GalleryMedia[]>;
   findOneInGallery(input: FindOneInGalleryInput): Promise<GalleryMedia | null>;
   findCover(input: FindCoverInput): Promise<GalleryMedia | null>;
+  findLikedNames(input: FindLikedNamesInput): Promise<string[]>;
   update(input: UpdateInput): Promise<void>;
   moveAfter(input: MoveAfterInput): Promise<void>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;

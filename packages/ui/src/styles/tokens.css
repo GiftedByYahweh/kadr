@@ -10,6 +10,7 @@
   --palette-green-dark: #14532d;
   --palette-amber-light: #fef3c7;
   --palette-amber-dark: #78350f;
+  --palette-yellow: #eab308;
   --palette-red: #b91c1c;
   --palette-red-light: #fef2f2;
   --palette-red-dark: #991b1b;
@@ -29,6 +30,7 @@
   --color-success-text: var(--palette-green-dark);
   --color-warning-bg: var(--palette-amber-light);
   --color-warning-text: var(--palette-amber-dark);
+  --color-cover: var(--palette-yellow);
   --color-danger: var(--palette-red);
   --color-danger-bg: var(--palette-red-light);
   --color-danger-text: var(--palette-red-dark);
@@ -68,6 +70,7 @@
   --photo-scrim-height: 96px;
   --viewer-bar-height: 64px;
   --panel-width: 360px;
+  --card-min-width: 225px;
   --dialog-width: 420px;
   --selection-bar-height: 72px;
 
@@ -84,6 +87,7 @@
   --duration-press: 160ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --duration-spin: 800ms;
   --stagger-step: 50ms;
   --ease: ease;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -93,6 +97,7 @@
   --disabled-dim: 0.5;
 
   --z-header: 10;
+  --z-floating: 50;
   --z-viewer: 100;
   --z-dialog: 200;
   --z-menu: 300;

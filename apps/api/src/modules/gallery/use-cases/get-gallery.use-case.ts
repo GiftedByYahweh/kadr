@@ -2,9 +2,8 @@ import { DomainErrorCode, type AdminGalleryDto } from '@kadr/shared';
 import type { FileStorage } from '@kadr/storage';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
-import type { GalleryWithStats } from '../entities/gallery.entity.ts';
 import { galleryService } from '../gallery.service.ts';
-import { mediaStorageKeys } from '@common/storage/media-storage-keys.ts';
+import { mediaViewUrlsBuilder } from '@common/media/media-view-urls.builder.ts';
 import { galleryMapper } from '../mappers/gallery.mapper.ts';
 import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
@@ -29,19 +28,14 @@ export class GetGalleryUseCase implements UseCase<
       userId: input.userId,
     });
     if (gallery === null) throw new AppError(DomainErrorCode.GALLERY_NOT_FOUND);
-    const coverUrl = await this.signCover(gallery);
+    const coverUrl = await mediaViewUrlsBuilder.signPreview(
+      this.fileStorage,
+      gallery.cover,
+    );
     const shareUrl = galleryService.shareUrl(
       this.galleryUrl,
       gallery.shareToken,
     );
     return galleryMapper.toAdminDto(gallery, shareUrl, coverUrl);
-  }
-
-  private async signCover(gallery: GalleryWithStats) {
-    if (gallery.coverStorageKey === null) return null;
-    return this.fileStorage.presignDownload({
-      key: mediaStorageKeys.preview(gallery.coverStorageKey),
-      downloadFileName: null,
-    });
   }
 }

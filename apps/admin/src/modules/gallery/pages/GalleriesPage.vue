@@ -77,7 +77,12 @@ const emptyState = computed(() => {
   <section class="galleries">
     <h1 class="visually-hidden">Галереї</h1>
 
-    <AppTabs v-model="tab" label="Статус галерей" :items="tabs">
+    <AppTabs
+      v-model="tab"
+      class="tabs--fill"
+      label="Статус галерей"
+      :items="tabs"
+    >
       <template #aside>
         <div class="galleries__tools">
           <label class="galleries__search">
@@ -123,7 +128,7 @@ const emptyState = computed(() => {
       </AppEmptyState>
 
       <template v-else>
-        <div class="galleries__grid">
+        <div class="card-grid">
           <GalleryCard
             v-for="gallery in galleries"
             :key="gallery.id"
@@ -151,6 +156,7 @@ const emptyState = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  height: 100%;
 }
 
 .galleries__tools {
@@ -181,12 +187,6 @@ const emptyState = computed(() => {
   outline: none;
   background: transparent;
   color: var(--color-text);
-}
-
-.galleries__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-6) var(--space-5);
 }
 
 .galleries__more {

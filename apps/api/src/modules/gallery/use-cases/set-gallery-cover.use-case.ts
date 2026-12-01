@@ -38,7 +38,7 @@ export class SetGalleryCoverUseCase implements UseCase<
     if (!galleryMedia) {
       throw new AppError(DomainErrorCode.GALLERY_MEDIA_NOT_FOUND);
     }
-    if (galleryMedia.media.status !== MediaStatus.READY) {
+    if (galleryMedia.media.status === MediaStatus.UPLOADING) {
       throw new AppError(DomainErrorCode.MEDIA_NOT_READY);
     }
 

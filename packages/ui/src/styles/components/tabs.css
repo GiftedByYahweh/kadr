@@ -56,3 +56,14 @@
   outline: 2px solid var(--color-accent);
   outline-offset: var(--space-1);
 }
+
+.tabs--fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.tabs--fill .tabs__content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

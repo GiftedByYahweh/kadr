@@ -51,6 +51,8 @@ export const listGalleriesQuerySchema = z.object({
 export const listGalleryMediaQuerySchema = cursorPaginationQuerySchema({
   defaultLimit: GALLERY_MEDIA_PAGE_SIZE_DEFAULT,
   maxLimit: GALLERY_MEDIA_PAGE_SIZE_MAX,
+}).extend({
+  liked: z.stringbool().default(false),
 });
 
 export const createGalleryRequestSchema = gallerySettingsSchema;

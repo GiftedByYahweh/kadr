@@ -29,10 +29,23 @@ const line = computed(() => {
 <template>
   <RouterLink
     :to="{ name: RouteName.GALLERY, params: { id: gallery.id } }"
-    class="gallery-card"
+    class="card gallery-card"
   >
+    <header class="card__header">
+      <span
+        v-if="!isTrashed"
+        class="badge"
+        :class="SELECTION_STATE_BADGES[state]"
+      >
+        {{ SELECTION_STATE_LABELS[state] }}
+      </span>
+      <span class="gallery-card__count text-secondary" title="Фото">
+        <span class="icon icon--s icon--image" />
+        {{ gallery.mediaCount }}
+      </span>
+    </header>
     <div
-      class="gallery-card__cover"
+      class="card__frame"
       :class="{ 'gallery-card__cover--trashed': isTrashed }"
     >
       <img
@@ -41,17 +54,6 @@ const line = computed(() => {
         :src="gallery.coverUrl"
         alt=""
       />
-      <span
-        v-if="!isTrashed"
-        class="badge gallery-card__badge"
-        :class="SELECTION_STATE_BADGES[state]"
-      >
-        {{ SELECTION_STATE_LABELS[state] }}
-      </span>
-      <span class="gallery-card__count" title="Фото">
-        <span class="icon icon--s icon--image" />
-        {{ gallery.mediaCount }}
-      </span>
     </div>
     <div class="gallery-card__info">
       <span class="gallery-card__title">{{ gallery.title }}</span>
@@ -61,18 +63,14 @@ const line = computed(() => {
 </template>
 
 <style scoped>
-.gallery-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.gallery-card__cover {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-muted);
+.gallery-card__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  padding-right: var(--space-1);
+  font-size: var(--font-size-s);
+  font-weight: 600;
 }
 
 .gallery-card__cover--trashed {
@@ -85,31 +83,12 @@ const line = computed(() => {
   object-fit: cover;
 }
 
-.gallery-card__badge {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-}
-
-.gallery-card__count {
-  position: absolute;
-  bottom: var(--space-3);
-  left: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius);
-  background: var(--color-overlay);
-  color: var(--color-inverse-text);
-  font-size: var(--font-size-s);
-  font-weight: 600;
-}
-
 .gallery-card__info {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
 
 .gallery-card__title {

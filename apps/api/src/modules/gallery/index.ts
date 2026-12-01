@@ -41,6 +41,11 @@ export { GetMediaOriginalUseCase } from './use-cases/get-media-original.use-case
 export type { GetMediaOriginalInput } from './use-cases/get-media-original.use-case.ts';
 export { DeleteGalleryMediaUseCase } from './use-cases/delete-gallery-media.use-case.ts';
 export type { DeleteGalleryMediaInput } from './use-cases/delete-gallery-media.use-case.ts';
+export { ListMediaCommentsUseCase } from './use-cases/list-media-comments.use-case.ts';
+export type { ListMediaCommentsInput } from './use-cases/list-media-comments.use-case.ts';
+export { DrizzleGalleryCommentRepository } from './repositories/drizzle-gallery-comment.repository.ts';
+export { GetLikedMediaNamesUseCase } from './use-cases/get-liked-media-names.use-case.ts';
+export type { GetLikedMediaNamesInput } from './use-cases/get-liked-media-names.use-case.ts';
 export { MoveGalleryMediaUseCase } from './use-cases/move-gallery-media.use-case.ts';
 export type { MoveGalleryMediaInput } from './use-cases/move-gallery-media.use-case.ts';
 export { SetGalleryCoverUseCase } from './use-cases/set-gallery-cover.use-case.ts';

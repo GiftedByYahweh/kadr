@@ -61,6 +61,16 @@ export interface MediaUploadTargetDto {
   uploadUrl: string;
 }
 
+export interface AdminGalleryCommentDto {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface LikedMediaNamesDto {
+  names: string[];
+}
+
 export interface MediaOriginalDto {
   url: string;
 }
@@ -73,7 +83,9 @@ export interface AdminGalleryMediaDto {
   width: number | null;
   height: number | null;
   previewUrl: string | null;
+  originalUrl: string | null;
   isCover: boolean;
   likedAt: string | null;
+  hasComments: boolean;
   createdAt: string;
 }

@@ -45,6 +45,7 @@ export const galleryRouteSchemas = {
     body: moveGalleryMediaRequestSchema,
   },
   mediaOriginal: { params: galleryMediaParamsSchema },
+  mediaComments: { params: galleryMediaParamsSchema },
   confirmMediaUploads: {
     params: galleryIdParamsSchema,
     body: confirmMediaUploadsRequestSchema,
