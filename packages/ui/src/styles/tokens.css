@@ -48,6 +48,7 @@
   --font-size-lead: 20px;
   --font-size-l: 30px;
   --font-size-display: 70px;
+  --font-size-hero: 120px;
   --line-height-base: 1.5;
   --line-height-tight: 1.2;
   --letter-spacing-caps: 1px;
@@ -70,12 +71,13 @@
   --photo-scrim-height: 96px;
   --viewer-bar-height: 64px;
   --panel-width: 360px;
+  --viewer-panel-width: 300px;
   --card-min-width: 225px;
   --dialog-width: 420px;
-  --selection-bar-height: 72px;
 
   --radius: 2px;
   --radius-dialog: 0;
+  --radius-pill: 999px;
   --dialog-padding-top: var(--space-5);
   --dialog-header-padding: 0;
   --dialog-header-border: none;
@@ -88,6 +90,7 @@
   --duration-base: 200ms;
   --duration-slow: 300ms;
   --duration-spin: 800ms;
+  --duration-marquee: 40s;
   --stagger-step: 50ms;
   --ease: ease;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -106,6 +109,7 @@
 @media (max-width: 800px) {
   :root {
     --font-size-display: 32px;
+    --font-size-hero: 56px;
     --page-padding: var(--space-5);
     --header-height: 80px;
     --photo-row-height: 240px;

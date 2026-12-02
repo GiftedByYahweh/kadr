@@ -17,6 +17,7 @@
 @import './components/empty-state.css';
 @import './components/form-dialog.css';
 @import './components/tabs.css';
+@import './components/toggle-tabs.css';
 @import './components/card.css';
 @import './components/spinner.css';
 @import 'photoswipe/style.css';

@@ -14,7 +14,11 @@ defineProps<{
   readonly?: boolean;
 }>();
 
-const emit = defineEmits<{ add: [text: string]; close: [] }>();
+const emit = defineEmits<{
+  add: [text: string];
+  remove: [commentId: string];
+  close: [];
+}>();
 
 const draft = ref('');
 
@@ -29,13 +33,13 @@ function submit() {
 <template>
   <aside class="comments-panel" aria-label="Коментарі">
     <header class="comments-panel__header">
-      <span class="text-upper">коментарі</span>
+      <span class="comments-panel__title">Коментарі</span>
       <button
         class="icon-button"
         aria-label="Закрити коментарі"
         @click="emit('close')"
       >
-        <span class="icon icon--close" />
+        <span class="icon icon--s icon--close" />
       </button>
     </header>
     <ul v-if="comments.length" class="comments-panel__list">
@@ -44,10 +48,21 @@ function submit() {
         :key="comment.id"
         class="comments-panel__item"
       >
-        <p>{{ comment.text }}</p>
-        <time class="comments-panel__meta" :datetime="comment.createdAt">
-          {{ formatDateTime(comment.createdAt) }}
-        </time>
+        <p class="comments-panel__text">{{ comment.text }}</p>
+        <div class="comments-panel__meta">
+          <time :datetime="comment.createdAt">
+            {{ formatDateTime(comment.createdAt) }}
+          </time>
+          <button
+            v-if="!readonly"
+            class="icon-button comments-panel__remove"
+            aria-label="Видалити коментар"
+            title="Видалити коментар"
+            @click="emit('remove', comment.id)"
+          >
+            <span class="icon icon--s icon--trash" />
+          </button>
+        </div>
       </li>
     </ul>
     <p v-else class="comments-panel__empty text-muted">Ще немає коментарів</p>
@@ -64,12 +79,12 @@ function submit() {
         :maxlength="maxLength"
       />
       <button
-        class="icon-button"
+        class="comments-panel__send"
         type="submit"
         aria-label="Надіслати коментар"
         :disabled="!draft.trim()"
       >
-        <span class="icon icon--send" />
+        <span class="icon icon--s icon--send" />
       </button>
     </form>
   </aside>
