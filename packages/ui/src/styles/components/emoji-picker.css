@@ -59,3 +59,11 @@
 .emoji-picker__emoji:hover {
   background: var(--color-surface);
 }
+
+.emoji-picker__panel[data-state='open'] {
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.emoji-picker__panel[data-state='closed'] {
+  animation: fade-out var(--duration-base) var(--ease) forwards;
+}

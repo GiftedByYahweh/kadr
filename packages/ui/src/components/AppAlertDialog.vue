@@ -9,15 +9,23 @@ import {
   AlertDialogTitle,
 } from 'reka-ui';
 
-const { title, description, confirmLabel, danger, pending, confirmDisabled } =
-  defineProps<{
-    title: string;
-    description: string;
-    confirmLabel: string;
-    danger?: boolean;
-    pending?: boolean;
-    confirmDisabled?: boolean;
-  }>();
+const {
+  title,
+  description,
+  confirmLabel,
+  danger,
+  pending,
+  confirmDisabled,
+  container = null,
+} = defineProps<{
+  title: string;
+  description: string;
+  confirmLabel: string;
+  danger?: boolean;
+  pending?: boolean;
+  confirmDisabled?: boolean;
+  container?: HTMLElement | null;
+}>();
 
 const emit = defineEmits<{ confirm: []; close: [] }>();
 
@@ -28,7 +36,7 @@ function onOpenChange(isOpen: boolean) {
 
 <template>
   <AlertDialogRoot open @update:open="onOpenChange">
-    <AlertDialogPortal>
+    <AlertDialogPortal :to="container ?? 'body'">
       <AlertDialogOverlay class="alert-dialog__overlay" />
       <AlertDialogContent
         as="form"

@@ -77,6 +77,19 @@
   }
 }
 
+.comment-enter-active,
+.comment-leave-active {
+  transition:
+    opacity var(--duration-base) var(--ease),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.comment-enter-from,
+.comment-leave-to {
+  opacity: 0;
+  transform: translateY(var(--motion-rise));
+}
+
 .comments-panel__empty {
   flex: 1;
   display: grid;

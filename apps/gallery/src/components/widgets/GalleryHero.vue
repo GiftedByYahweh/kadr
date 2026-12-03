@@ -9,9 +9,15 @@ defineProps<{
 <template>
   <section class="hero" :style="{ backgroundImage: `url(${coverUrl})` }">
     <div class="hero__overlay">
-      <h1 class="text-display text-italic">{{ title }}</h1>
-      <p class="text-upper hero__date">{{ subtitle }}</p>
-      <a class="hero__scroll" href="#photos" aria-label="Дивитися фото">
+      <h1 class="text-display text-italic motion-rise-in hero__title">
+        {{ title }}
+      </h1>
+      <p class="text-upper motion-rise-in hero__date">{{ subtitle }}</p>
+      <a
+        class="hero__scroll motion-fade-in"
+        href="#photos"
+        aria-label="Дивитися фото"
+      >
         <span class="icon icon--chevron-down" />
       </a>
     </div>
@@ -37,7 +43,12 @@ defineProps<{
   color: var(--color-inverse-text);
 }
 
+.hero__title {
+  --motion-delay: 150ms;
+}
+
 .hero__date {
+  --motion-delay: 500ms;
   font-size: 16px;
 }
 
@@ -60,6 +71,7 @@ defineProps<{
   border-radius: 50%;
   color: var(--color-inverse-text);
   transform: translateX(-50%);
+  --motion-delay: 1000ms;
   transition: opacity var(--duration-base) var(--ease);
 }
 

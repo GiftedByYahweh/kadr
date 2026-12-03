@@ -23,6 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const draft = ref('');
+const panel = ref<HTMLElement | null>(null);
 const pendingRemoveId = ref<string | null>(null);
 
 function insertEmoji(emoji: string) {
@@ -53,7 +54,7 @@ function cancelRemove() {
 </script>
 
 <template>
-  <aside class="comments-panel" aria-label="Коментарі">
+  <aside ref="panel" class="comments-panel" aria-label="Коментарі">
     <header class="comments-panel__header">
       <span class="comments-panel__title">Коментарі</span>
       <button
@@ -64,7 +65,12 @@ function cancelRemove() {
         <span class="icon icon--s icon--close" />
       </button>
     </header>
-    <ul v-if="comments.length" class="comments-panel__list">
+    <TransitionGroup
+      v-if="comments.length"
+      tag="ul"
+      name="comment"
+      class="comments-panel__list"
+    >
       <li
         v-for="comment in comments"
         :key="comment.id"
@@ -86,7 +92,7 @@ function cancelRemove() {
           <span class="icon icon--s icon--close" />
         </button>
       </li>
-    </ul>
+    </TransitionGroup>
     <p v-else class="comments-panel__empty text-muted">Ще немає коментарів</p>
     <form
       v-if="!readonly"
@@ -114,6 +120,7 @@ function cancelRemove() {
     </form>
     <AppAlertDialog
       v-if="pendingRemoveId !== null"
+      :container="panel"
       title="Видалити коментар?"
       description="Коментар буде видалено без можливості відновити."
       confirm-label="Видалити"

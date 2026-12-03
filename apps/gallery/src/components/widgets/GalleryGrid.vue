@@ -16,7 +16,7 @@ const { open } = useViewer();
       <li
         v-for="item in visibleMedia"
         :key="item.id"
-        class="grid__item"
+        class="grid__item motion-reveal-on-scroll"
         :data-viewer-id="item.id"
         :style="{ '--ratio': item.width / item.height }"
       >

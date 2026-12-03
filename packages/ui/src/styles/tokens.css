@@ -91,6 +91,8 @@
   --duration-base: 200ms;
   --duration-slow: 300ms;
   --duration-spin: 800ms;
+  --duration-reveal: 900ms;
+  --motion-rise: 12px;
   --duration-marquee: 40s;
   --stagger-step: 50ms;
   --ease: ease;
