@@ -1,34 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-
-const MARQUEE_REPEATS = 4;
-
-const { title, subtitle } = defineProps<{
+defineProps<{
   title: string;
   subtitle: string;
   coverUrl: string;
 }>();
-
-const phrases = computed(() =>
-  Array.from({ length: MARQUEE_REPEATS }, () => `${title} / ${subtitle} /`),
-);
 </script>
 
 <template>
   <section class="hero" :style="{ backgroundImage: `url(${coverUrl})` }">
     <div class="hero__overlay">
-      <h1 class="visually-hidden">{{ title }}, {{ subtitle }}</h1>
-      <div class="hero__marquee" aria-hidden="true">
-        <div class="hero__track">
-          <span
-            v-for="(phrase, index) in [...phrases, ...phrases]"
-            :key="index"
-            class="hero__phrase"
-          >
-            {{ phrase }}
-          </span>
-        </div>
-      </div>
+      <h1 class="text-display text-italic">{{ title }}</h1>
+      <p class="text-upper hero__date">{{ subtitle }}</p>
       <a class="hero__scroll" href="#photos" aria-label="Дивитися фото">
         <span class="icon icon--chevron-down" />
       </a>
@@ -46,40 +28,37 @@ const phrases = computed(() =>
 .hero__overlay {
   position: relative;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: calc(var(--space-7) * 3);
-  overflow: hidden;
+  display: grid;
+  place-content: center;
+  gap: var(--space-3);
+  padding: var(--page-padding);
+  text-align: center;
   background: var(--color-overlay);
   color: var(--color-inverse-text);
 }
 
-.hero__marquee {
-  overflow: hidden;
+.hero__date {
+  font-size: 16px;
 }
 
-.hero__track {
-  display: flex;
-  width: max-content;
-  animation: hero-marquee var(--duration-marquee) linear infinite;
-}
-
-.hero__phrase {
-  padding-right: 0.3em;
-  font-size: var(--font-size-hero);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
+@media (min-width: 801px) {
+  .hero__date {
+    font-size: var(--font-size-lead);
+  }
 }
 
 .hero__scroll {
   position: absolute;
-  bottom: var(--space-6);
+  bottom: calc(var(--space-7) * 2.5);
   left: 50%;
   display: inline-flex;
-  padding: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-7) * 1.5);
+  height: calc(var(--space-7) * 1.5);
+  border: 1px solid var(--color-inverse-text);
+  border-radius: 50%;
+  color: var(--color-inverse-text);
   transform: translateX(-50%);
   transition: opacity var(--duration-base) var(--ease);
 }
@@ -87,12 +66,6 @@ const phrases = computed(() =>
 @media (hover: hover) and (pointer: fine) {
   .hero__scroll:hover {
     opacity: var(--hover-dim);
-  }
-}
-
-@keyframes hero-marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 </style>

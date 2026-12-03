@@ -2,6 +2,7 @@ import { requireEnv } from '@kadr/shared';
 
 export const loadAppConfig = () => {
   const env = process.env;
+  const telegramBotToken = env['TELEGRAM_BOT_TOKEN'];
 
   return {
     port: Number(requireEnv(env, 'PORT')),
@@ -21,6 +22,12 @@ export const loadAppConfig = () => {
       secretAccessKey: requireEnv(env, 'STORAGE_SECRET_ACCESS_KEY'),
       forcePathStyle: env['STORAGE_FORCE_PATH_STYLE'] === 'true',
     },
+    telegram: telegramBotToken
+      ? {
+          botToken: telegramBotToken,
+          chatId: requireEnv(env, 'TELEGRAM_CHAT_ID'),
+        }
+      : null,
     gallery: {
       url: requireEnv(env, 'GALLERY_URL'),
     },

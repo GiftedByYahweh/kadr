@@ -34,7 +34,7 @@
   --color-danger: var(--palette-red);
   --color-danger-bg: var(--palette-red-light);
   --color-danger-text: var(--palette-red-dark);
-  --color-overlay: rgb(15 11 10 / 55%);
+  --color-overlay: rgb(15 11 10 / 72%);
   --color-scrim: rgb(0 0 0 / 35%);
   --color-header-blur: rgb(255 255 255 / 80%);
   --color-inverse-bg: var(--palette-black);
@@ -42,6 +42,7 @@
 
   --font-family-base: 'JetBrains Mono', ui-monospace, monospace;
   --font-family-display: 'Inter', system-ui, sans-serif;
+  --font-family-readable: 'Nunito', system-ui, sans-serif;
 
   --font-size-s: 12px;
   --font-size-m: 14px;
@@ -78,7 +79,7 @@
   --radius: 2px;
   --radius-dialog: 0;
   --radius-pill: 999px;
-  --dialog-padding-top: var(--space-5);
+  --dialog-padding: var(--space-5);
   --dialog-header-padding: 0;
   --dialog-header-border: none;
   --control-height: 44px;

@@ -15,7 +15,7 @@
   width: min(var(--dialog-width), calc(100% - 2 * var(--space-4)));
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5) var(--space-5) var(--space-6);
+  padding: var(--dialog-padding);
   border-radius: var(--radius-dialog);
   background: var(--color-bg);
   color: var(--color-text);

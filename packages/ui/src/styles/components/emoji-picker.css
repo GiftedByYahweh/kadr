@@ -1,0 +1,61 @@
+.emoji-picker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--space-1);
+  display: flex;
+  align-items: center;
+}
+
+.emoji-picker__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease);
+}
+
+.emoji-picker__toggle[data-state='open'] {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .emoji-picker__toggle:hover {
+    color: var(--color-accent);
+  }
+}
+
+.emoji-picker__panel {
+  z-index: var(--z-dialog);
+  display: grid;
+  grid-template-columns: repeat(3, var(--control-height));
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.emoji-picker__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  font-size: var(--font-size-lead);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.emoji-picker__emoji:hover {
+  background: var(--color-surface);
+}

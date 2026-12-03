@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { formatDateTime } from '@kadr/shared';
 import { ref } from 'vue';
+import AppAlertDialog from './AppAlertDialog.vue';
+import CommentEmojiPicker from './CommentEmojiPicker.vue';
 
 export interface PanelComment {
   id: string;
@@ -8,7 +10,7 @@ export interface PanelComment {
   createdAt: string;
 }
 
-defineProps<{
+const props = defineProps<{
   comments: PanelComment[];
   maxLength: number;
   readonly?: boolean;
@@ -21,12 +23,32 @@ const emit = defineEmits<{
 }>();
 
 const draft = ref('');
+const pendingRemoveId = ref<string | null>(null);
+
+function insertEmoji(emoji: string) {
+  if (draft.value.length + emoji.length > props.maxLength) return;
+  draft.value = `${draft.value}${emoji}`;
+}
 
 function submit() {
   const text = draft.value.trim();
   if (!text) return;
   emit('add', text);
   draft.value = '';
+}
+
+function requestRemove(commentId: string) {
+  pendingRemoveId.value = commentId;
+}
+
+function confirmRemove() {
+  if (pendingRemoveId.value === null) return;
+  emit('remove', pendingRemoveId.value);
+  pendingRemoveId.value = null;
+}
+
+function cancelRemove() {
+  pendingRemoveId.value = null;
 }
 </script>
 
@@ -48,21 +70,21 @@ function submit() {
         :key="comment.id"
         class="comments-panel__item"
       >
-        <p class="comments-panel__text">{{ comment.text }}</p>
-        <div class="comments-panel__meta">
-          <time :datetime="comment.createdAt">
+        <div class="comments-panel__body">
+          <p class="comments-panel__text">{{ comment.text }}</p>
+          <time class="comments-panel__meta" :datetime="comment.createdAt">
             {{ formatDateTime(comment.createdAt) }}
           </time>
-          <button
-            v-if="!readonly"
-            class="icon-button comments-panel__remove"
-            aria-label="Видалити коментар"
-            title="Видалити коментар"
-            @click="emit('remove', comment.id)"
-          >
-            <span class="icon icon--s icon--trash" />
-          </button>
         </div>
+        <button
+          v-if="!readonly"
+          class="icon-button comments-panel__remove"
+          aria-label="Видалити коментар"
+          title="Видалити коментар"
+          @click="requestRemove(comment.id)"
+        >
+          <span class="icon icon--s icon--close" />
+        </button>
       </li>
     </ul>
     <p v-else class="comments-panel__empty text-muted">Ще немає коментарів</p>
@@ -71,13 +93,16 @@ function submit() {
       class="comments-panel__form"
       @submit.prevent="submit"
     >
-      <input
-        v-model="draft"
-        class="comments-panel__input"
-        placeholder="Коментар…"
-        aria-label="Коментар"
-        :maxlength="maxLength"
-      />
+      <div class="comments-panel__field">
+        <input
+          v-model="draft"
+          class="comments-panel__input"
+          placeholder="Коментар…"
+          aria-label="Коментар"
+          :maxlength="maxLength"
+        />
+        <CommentEmojiPicker @select="insertEmoji" />
+      </div>
       <button
         class="comments-panel__send"
         type="submit"
@@ -87,5 +112,14 @@ function submit() {
         <span class="icon icon--s icon--send" />
       </button>
     </form>
+    <AppAlertDialog
+      v-if="pendingRemoveId !== null"
+      title="Видалити коментар?"
+      description="Коментар буде видалено без можливості відновити."
+      confirm-label="Видалити"
+      danger
+      @confirm="confirmRemove"
+      @close="cancelRemove"
+    />
   </aside>
 </template>
