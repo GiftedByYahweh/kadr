@@ -4,7 +4,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles/index.css"
+    "./styles.css": "./src/styles/index.css",
+    "./app.css": "./src/styles/app.css",
+    "./gallery.css": "./src/styles/gallery.css"
   },
   "scripts": {
     "typecheck": "vue-tsc"

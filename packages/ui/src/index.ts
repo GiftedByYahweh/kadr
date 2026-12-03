@@ -6,6 +6,7 @@ export { default as AppField } from './components/AppField.vue';
 export { default as AppFormDialog } from './components/AppFormDialog.vue';
 export { default as AppSelect } from './components/AppSelect.vue';
 export { default as AppTabs } from './components/AppTabs.vue';
+export { default as AppToggleTabs } from './components/AppToggleTabs.vue';
 export { default as AppTextField } from './components/AppTextField.vue';
 export { default as CommentsPanel } from './components/CommentsPanel.vue';
 export { default as LikeButton } from './components/LikeButton.vue';

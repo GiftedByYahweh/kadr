@@ -1,51 +1,47 @@
 <script setup lang="ts">
+import { formatPrice } from '@kadr/shared';
+import { AppToggleTabs } from '@kadr/ui';
+import { computed } from 'vue';
 import { GalleryFilter, useGallery } from '../../composables/useGallery.ts';
-import SelectionSummary from '../features/SelectionSummary.vue';
-import SubmitSelectionButton from '../features/SubmitSelectionButton.vue';
 
-const { filter, media, likedMedia, setFilter } = useGallery();
+const { filter, media, summary } = useGallery();
+
+const filters = computed(() => [
+  { value: GalleryFilter.ALL, label: 'Усі', count: String(media.value.length) },
+  {
+    value: GalleryFilter.LIKED,
+    label: 'Обрані',
+    count: `${String(summary.value?.selectedCount ?? 0)} / ${String(summary.value?.includedCount ?? 0)}`,
+    icon: 'icon--heart-filled',
+  },
+]);
+
+const extraHint = computed(() => {
+  if (!summary.value?.extraCount) return '';
+  const { extraCount, extraPrice } = summary.value;
+  return `+${String(extraCount)} фото понад пакет × ${formatPrice(extraPrice)}`;
+});
 </script>
 
 <template>
   <header class="toolbar">
     <div class="toolbar__content">
-      <SelectionSummary class="toolbar__summary" />
-      <nav class="toolbar__filters text-upper">
-        <button
-          class="toolbar__filter btn-text text-hover"
-          :class="{ 'toolbar__filter--active': filter === GalleryFilter.ALL }"
-          :aria-pressed="filter === GalleryFilter.ALL"
-          @click="setFilter(GalleryFilter.ALL)"
-        >
-          усі
-          <span class="toolbar__count">{{ media.length }}</span>
-        </button>
-        <button
-          class="toolbar__filter btn-text text-hover"
-          :class="{ 'toolbar__filter--active': filter === GalleryFilter.LIKED }"
-          :aria-pressed="filter === GalleryFilter.LIKED"
-          @click="setFilter(GalleryFilter.LIKED)"
-        >
-          обрані
-          <span class="toolbar__count">{{ likedMedia.length }}</span>
-          <span
-            class="icon icon--s"
-            :class="
-              filter === GalleryFilter.LIKED
-                ? 'icon--heart-filled text-accent'
-                : 'icon--heart'
-            "
-          />
-        </button>
-      </nav>
-      <a
-        class="toolbar__download text-upper text-muted text-hover"
+      <AppToggleTabs v-model="filter" label="Фільтр фото" :items="filters" />
+      <span
+        v-if="summary?.extraCount"
+        class="toolbar__extra"
+        :title="extraHint"
+      >
+        +{{ formatPrice(summary.extraTotal) }}
+      </span>
+      <button
+        type="button"
+        class="btn btn--neutral toolbar__download"
         aria-label="Завантажити всі фото"
       >
-        <span class="toolbar__download-label">завантажити всі</span>
         <span class="icon icon--s icon--download" />
-      </a>
-      <SubmitSelectionButton class="toolbar__submit" />
+        <span class="toolbar__download-label">Завантажити</span>
+      </button>
     </div>
   </header>
 </template>
@@ -55,6 +51,7 @@ const { filter, media, likedMedia, setFilter } = useGallery();
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+  border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(10px);
   background: var(--color-header-blur);
 }
@@ -62,58 +59,46 @@ const { filter, media, likedMedia, setFilter } = useGallery();
 .toolbar__content {
   max-width: calc(var(--content-max-width-wide) + 2 * var(--page-padding));
   margin: 0 auto;
-  padding: var(--space-3) var(--page-padding);
+  padding: 0 var(--page-padding);
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-3);
 }
 
-.toolbar__filters {
-  display: flex;
-  gap: var(--space-5);
-  margin-left: auto;
+.toolbar__content :deep(.toggle-tabs__item) {
+  min-height: calc(var(--control-height) + var(--space-4));
 }
 
-.toolbar__filter {
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid transparent;
-  color: var(--color-text-muted);
-}
-
-.toolbar__filter--active {
-  border-bottom-color: currentColor;
-  color: var(--color-text);
-}
-
-.toolbar__count {
+.toolbar__extra {
   font-size: var(--font-size-s);
+  font-weight: 600;
+  color: var(--color-accent);
+  white-space: nowrap;
 }
 
 .toolbar__download {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
+  margin-left: auto;
 }
 
 @media (max-width: 800px) {
   .toolbar__content {
-    padding: var(--space-3) var(--space-4);
-    gap: var(--space-4);
+    padding: 0 var(--space-2);
+    gap: var(--space-1);
   }
 
-  .toolbar__summary,
-  .toolbar__submit,
+  .toolbar__content :deep(.toggle-tabs__item:has(.icon) .toggle-tabs__label) {
+    display: none;
+  }
+
   .toolbar__download-label {
     display: none;
   }
 
-  .toolbar__filters {
-    margin-left: 0;
-  }
-
   .toolbar__download {
-    margin-left: auto;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    border-color: transparent;
   }
 }
 </style>

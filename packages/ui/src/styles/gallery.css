@@ -1,0 +1,8 @@
+:root {
+  --font-family-base: var(--font-family-readable);
+  --font-family-display: var(--font-family-readable);
+}
+
+body {
+  font-family: var(--font-family-display);
+}
