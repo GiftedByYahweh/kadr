@@ -1,46 +1,66 @@
 <script setup lang="ts">
-import { LikeButton, PhotoCard } from '@kadr/ui';
+import { AppEmptyState, LikeButton, PhotoCard } from '@kadr/ui';
 import { useGallery } from '../../composables/useGallery.ts';
 import { useViewer } from '../../composables/useViewer.ts';
 
-const { visibleMedia, toggleLike } = useGallery();
+const { visibleMedia, likeError, toggleLike } = useGallery();
 const { open } = useViewer();
 </script>
 
 <template>
-  <ul v-if="visibleMedia.length" class="grid">
-    <li
-      v-for="item in visibleMedia"
-      :key="item.id"
-      class="grid__item"
-      :data-viewer-id="item.id"
-      :style="{ '--ratio': item.width / item.height }"
-    >
-      <PhotoCard
-        :src="item.previewUrl"
-        :alt="item.originalName"
-        :ratio="item.width / item.height"
-        @click="open(item.id)"
+  <div class="gallery-grid">
+    <p v-if="likeError" class="notice notice--danger" role="alert">
+      {{ likeError }}
+    </p>
+    <ul v-if="visibleMedia.length" class="grid">
+      <li
+        v-for="item in visibleMedia"
+        :key="item.id"
+        class="grid__item motion-reveal-on-scroll"
+        :data-viewer-id="item.id"
+        :style="{ '--ratio': item.width / item.height }"
       >
-        <span
-          v-if="item.comments.length"
-          class="icon-button"
-          :aria-label="`Коментарів: ${item.comments.length}`"
+        <PhotoCard
+          :src="item.previewUrl"
+          :alt="item.originalName"
+          :ratio="item.width / item.height"
+          @click="open(item.id)"
         >
-          <span class="icon icon--comment" />
-          <span class="icon-button__badge">{{ item.comments.length }}</span>
-        </span>
-        <LikeButton
-          :liked="item.likedAt !== null"
-          @toggle="toggleLike(item.id)"
-        />
-      </PhotoCard>
-    </li>
-  </ul>
-  <p v-else class="empty text-upper text-muted">ще нічого не обрано</p>
+          <span
+            v-if="item.comments.length"
+            class="icon-button"
+            :aria-label="`Коментарів: ${item.comments.length}`"
+          >
+            <span class="icon icon--comment" />
+            <span class="icon-button__badge">{{ item.comments.length }}</span>
+          </span>
+          <LikeButton
+            :liked="item.likedAt !== null"
+            @toggle="toggleLike(item.id)"
+          />
+        </PhotoCard>
+      </li>
+    </ul>
+    <AppEmptyState
+      v-else
+      icon="icon--heart"
+      title="Ще нічого не обрано"
+      text="Натисніть на сердечко на фото, щоб додати його до вибору"
+    />
+  </div>
 </template>
 
 <style scoped>
+.gallery-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.gallery-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .grid {
   display: flex;
   flex-wrap: wrap;
@@ -56,14 +76,7 @@ const { open } = useViewer();
   flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--photo-row-height));
 }
 
-.grid :deep(.photo-card__frame) {
+.grid__item :deep(.photo-card__frame) {
   cursor: zoom-in;
-}
-
-.empty {
-  display: grid;
-  place-items: center;
-  min-height: 50vh;
-  background: var(--color-muted);
 }
 </style>

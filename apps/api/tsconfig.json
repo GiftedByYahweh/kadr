@@ -1,7 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@common/*": ["./src/common/*"],
+      "@config": ["./src/config.ts"],
+      "@container/*": ["./src/container/*"],
+      "@modules/*": ["./src/modules/*"]
+    }
   },
-  "include": ["src", "drizzle.config.ts"]
+  "include": ["src", "scripts"]
 }

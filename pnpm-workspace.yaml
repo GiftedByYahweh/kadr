@@ -3,5 +3,14 @@ packages:
   - packages/*
 
 allowBuilds:
+  argon2: true
   esbuild: true
+  sharp: true
   vue-demi: true
+
+overrides:
+  cross-spawn: '7.1.0'
+
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

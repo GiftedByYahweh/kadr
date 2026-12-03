@@ -54,8 +54,6 @@ The client can:
 
 ## Decisions
 
-- **Single photographer.** The system has one photographer user. No
-  multi-tenancy, but the code is still built properly.
 - **One gallery for selecting and downloading.** The client selects photos and
   can also download them; there are no separate proofing and delivery stages.
 - **Extra photos: counting only.** No online payment. The system calculates
@@ -74,14 +72,39 @@ The client can:
 - **Comments** belong to a photo and have no author; they all come from the
   client side.
 - **Extra photo price** is a whole number in UAH.
-- **Submit selection.** The client can press "Submit selection"; the
-  photographer sees that it was submitted, and the client can still change it.
+- **No submit step.** Every like is sent to the API right away (optimistic
+  update in the UI, rolled back if the request fails). The photographer always
+  works from the current likes; there is no "Submit selection" button or
+  confirmation dialog.
 - **After expiry** the gallery link is fully blocked for the client.
+- **Trash instead of archive.** A gallery is in the trash when `trashed_at`
+  is set; there is no status column. "Move to trash" turns the client link off and keeps everything
+  (rows and files) for **30 days**; during that time the gallery can be
+  restored. After 30 days a cron job deletes it completely: rows and files in
+  storage. "Delete permanently" is available both for an active gallery and for
+  one in the trash: it deletes rows and files right away, without restore, and
+  is confirmed by typing the gallery title.
+- **Restoring an expired gallery.** If `expires_at` has already passed when the
+  photographer restores a gallery from the trash, the restore asks for a new
+  access date (14 / 30 / 60 days from today, a custom date, or no limit). It
+  cannot be restored without one, so an "active but dead link" gallery never
+  happens; the API rejects such a restore too. A gallery that has not expired is
+  restored right away.
 - **No sections** inside a gallery in the MVP.
 - **Client UI language**: Ukrainian (labels, dates `16 жовтня о 21:20`,
   prices `300 ₴`).
 - **Photo order**: by file name by default, the photographer can reorder by
   drag and drop.
+- **Revoke link.** In the admin the photographer can regenerate the gallery's
+  `share_token`; the old link stops working immediately.
+- **Signed file URLs.** Previews and originals are served only through
+  short-lived signed URLs issued by the API for a valid `share_token`; storage
+  is never public.
+- **No PIN/password** on galleries for now; the secret link is enough.
+- **Token lookup is rate limited** by the general API rate limiter, so
+  `share_token` cannot be brute-forced.
+- **Gallery pages are `noindex`** (meta tag + `X-Robots-Tag` header), so they
+  never appear in search results.
 
 ## Data model
 
@@ -89,9 +112,11 @@ The client can:
 users ──< galleries ──< gallery_media ──< gallery_comments
 ```
 
-- `galleries`: `user_id`, `title`, `share_token`, `status`
-  (`active` / `archived` / `trashed`), `expires_at`, `included_count`,
-  `extra_price`, `selection_submitted_at`.
+- `galleries`: `user_id`, `title`, `share_token`, `trashed_at` (`null` =
+  active, otherwise in the trash and the start of the 30-day countdown),
+  `expires_at`, `included_count`, `extra_price`, `currency`,
+  `selection_submitted_at`. Client-side states shown in the admin (not viewed,
+  selecting, submitted, expired) are computed from these dates, not stored.
 - `gallery_media`: `original_name`, `storage_key`, `preview_key`, `status`
   (`uploading` / `ready` / `failed`), `content_type`, `size_bytes`, `width`,
   `height`, `taken_at`, `position`, `liked_at` (`null` = not liked),
@@ -126,14 +151,10 @@ Schema source: `apps/api/src/modules/*/tables/`.
 
 ### Access period
 
-- How long does an archived/trashed gallery live before final deletion?
-  (Directly affects storage cost: originals of one shoot are 5–15 GB.)
 - Reminder to the client before expiry?
-- Manual revoke / regenerate link?
 
 ### Security
 
-- PIN/password on the gallery, or a secret link only?
 - Watermarks on previews?
 
 ### General

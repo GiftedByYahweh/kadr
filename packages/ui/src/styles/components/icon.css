@@ -18,6 +18,10 @@
   mask-image: url('../../icons/check.svg');
 }
 
+.icon--copy {
+  mask-image: url('../../icons/copy.svg');
+}
+
 .icon--close {
   mask-image: url('../../icons/close.svg');
 }
@@ -34,8 +38,36 @@
   mask-image: url('../../icons/send.svg');
 }
 
+.icon--smile {
+  mask-image: url('../../icons/smile.svg');
+}
+
+.icon--home {
+  mask-image: url('../../icons/home.svg');
+}
+
+.icon--grid {
+  mask-image: url('../../icons/grid.svg');
+}
+
+.icon--image {
+  mask-image: url('../../icons/image.svg');
+}
+
+.icon--settings {
+  mask-image: url('../../icons/settings.svg');
+}
+
+.icon--logout {
+  mask-image: url('../../icons/logout.svg');
+}
+
 .icon--chevron-left {
   mask-image: url('../../icons/chevron-left.svg');
+}
+
+.icon--chevron-down {
+  mask-image: url('../../icons/chevron-down.svg');
 }
 
 .icon--chevron-right {
@@ -48,6 +80,46 @@
 
 .icon--heart-filled {
   mask-image: url('../../icons/heart-filled.svg');
+}
+
+.icon--star-filled {
+  mask-image: url('../../icons/star-filled.svg');
+}
+
+.icon--plus {
+  mask-image: url('../../icons/plus.svg');
+}
+
+.icon--search {
+  mask-image: url('../../icons/search.svg');
+}
+
+.icon--lock {
+  mask-image: url('../../icons/lock.svg');
+}
+
+.icon--trash {
+  mask-image: url('../../icons/trash.svg');
+}
+
+.icon--link {
+  mask-image: url('../../icons/link.svg');
+}
+
+.icon--sliders {
+  mask-image: url('../../icons/sliders.svg');
+}
+
+.icon--more {
+  mask-image: url('../../icons/more.svg');
+}
+
+.icon--more-vertical {
+  mask-image: url('../../icons/more-vertical.svg');
+}
+
+.icon--external {
+  mask-image: url('../../icons/external.svg');
 }
 
 .icon--pop {
@@ -104,4 +176,16 @@
 
 .icon-button__badge {
   font-size: var(--font-size-s);
+}
+
+.icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
 }

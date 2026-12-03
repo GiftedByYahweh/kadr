@@ -1,0 +1,49 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.motion-fade-in {
+  animation: fade-in var(--duration-reveal) var(--ease) var(--motion-delay, 0ms)
+    backwards;
+}
+
+.motion-rise-in {
+  animation: rise-in var(--duration-reveal) var(--ease-out)
+    var(--motion-delay, 0ms) backwards;
+}
+
+@supports (animation-timeline: view()) {
+  .motion-reveal-on-scroll {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}

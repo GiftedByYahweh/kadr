@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { loadAppConfig } from './config.ts';
-import { appContainer } from './container/index.ts';
-import { ConsoleLogger } from './logger/index.ts';
+import { appContainer } from '@container/index.ts';
+import { ConsoleLogger } from '@kadr/shared';
 import { buildServer } from './server.ts';
 
 const SHUTDOWN_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
@@ -29,7 +29,7 @@ function registerShutdownHandlers(server: FastifyInstance): void {
 
 async function bootstrap(): Promise<void> {
   const container = appContainer(config, logger);
-  const server = await buildServer({ container, config, logger });
+  const server = await buildServer({ container, logger });
   registerShutdownHandlers(server);
 
   await server.listen({ port: config.port, host: config.host });

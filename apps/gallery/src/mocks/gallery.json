@@ -1,10 +1,9 @@
 {
   "title": "Олена й Андрій",
   "subtitle": "весілля · 12.09.2026",
-  "coverUrl": "https://picsum.photos/seed/kadr-cover/2400/1600",
+  "coverUrl": "https://images.unsplash.com/photo-1775126964466-ff3133e8fd2c?w=2400&q=80&auto=format",
   "includedCount": 10,
   "extraPrice": 150,
-  "selectionSubmittedAt": null,
   "media": [
     {
       "id": "m01",
@@ -38,9 +37,9 @@
     {
       "id": "m03",
       "originalName": "IMG_5421.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr3/1200/1800",
-      "width": 4000,
-      "height": 6000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964466-ff3133e8fd2c?w=1200&q=80&auto=format",
+      "width": 4218,
+      "height": 3164,
       "likedAt": null,
       "comments": []
     },
@@ -65,9 +64,9 @@
     {
       "id": "m06",
       "originalName": "IMG_5442.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr6/1200/1800",
-      "width": 4000,
-      "height": 6000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964899-ae7b573d77e9?w=1200&q=80&auto=format",
+      "width": 3934,
+      "height": 5245,
       "likedAt": null,
       "comments": []
     },
@@ -107,9 +106,9 @@
     {
       "id": "m10",
       "originalName": "IMG_5470.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr10/1200/1800",
-      "width": 4000,
-      "height": 6000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964441-118f83a7d60d?w=1200&q=80&auto=format",
+      "width": 3197,
+      "height": 4263,
       "likedAt": null,
       "comments": []
     },
@@ -134,9 +133,9 @@
     {
       "id": "m13",
       "originalName": "IMG_5491.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr13/1200/1800",
-      "width": 4000,
-      "height": 6000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964674-012d95e7819f?w=1200&q=80&auto=format",
+      "width": 3648,
+      "height": 4864,
       "likedAt": null,
       "comments": []
     },
@@ -161,9 +160,9 @@
     {
       "id": "m16",
       "originalName": "IMG_5512.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr16/1800/1200",
-      "width": 6000,
-      "height": 4000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964671-43b4c1a1c5ce?w=1200&q=80&auto=format",
+      "width": 3493,
+      "height": 4657,
       "likedAt": null,
       "comments": []
     },
@@ -179,9 +178,9 @@
     {
       "id": "m18",
       "originalName": "IMG_5526.jpg",
-      "previewUrl": "https://picsum.photos/seed/kadr18/1800/1200",
-      "width": 6000,
-      "height": 4000,
+      "previewUrl": "https://images.unsplash.com/photo-1775126964224-99c03c0e439c?w=1200&q=80&auto=format",
+      "width": 3303,
+      "height": 4404,
       "likedAt": null,
       "comments": []
     }

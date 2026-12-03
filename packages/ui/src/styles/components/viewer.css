@@ -1,18 +1,19 @@
 .pswp {
-  --pswp-bg: var(--color-bg);
+  --pswp-bg: var(--color-surface);
   --pswp-placeholder-bg: var(--color-muted);
   --pswp-icon-color: var(--color-text);
   --pswp-root-z-index: var(--z-viewer);
   --pswp-transition-duration: var(--duration-slow);
 
-  font-family: var(--font-family-base);
   color: var(--color-text);
 }
 
 .pswp__top-bar {
   height: var(--viewer-bar-height);
   align-items: center;
-  padding: 0 calc(var(--page-padding) - var(--space-2));
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .pswp .pswp__button {
@@ -66,8 +67,11 @@
   justify-content: center;
   align-items: center;
   height: var(--viewer-bar-height);
-  padding: 0 var(--page-padding);
-  color: var(--color-text-muted);
+  padding: 0 var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-m);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -95,6 +99,6 @@
 @media (min-width: 801px) {
   .pswp--panel-open .pswp__footer,
   .pswp--panel-open .pswp__button--arrow--next {
-    right: var(--panel-width);
+    right: var(--viewer-panel-width);
   }
 }
