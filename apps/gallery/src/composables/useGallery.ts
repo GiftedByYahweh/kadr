@@ -30,7 +30,8 @@ const summary = computed(() =>
 );
 
 async function load() {
-  gallery.value = await fetchGallery();
+  const token = window.location.pathname.split('/').pop() || '';
+  gallery.value = await fetchGallery(token);
 }
 
 function toggleLike(mediaId: string) {

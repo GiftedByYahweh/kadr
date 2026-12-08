@@ -39,8 +39,8 @@ export class ListMediaCommentsUseCase implements UseCase<
       throw new AppError(DomainErrorCode.GALLERY_MEDIA_NOT_FOUND);
     }
 
-    const comments = await this.galleryCommentRepository.findByMedia({
-      galleryMediaId: galleryMedia.id,
+    const comments = await this.galleryCommentRepository.findByMediaIds({
+      mediaIds: [galleryMedia.id],
     });
     return comments.map((comment) => galleryCommentMapper.toAdminDto(comment));
   }

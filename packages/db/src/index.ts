@@ -10,3 +10,4 @@ export * from './tables/gallery/galleries.table.ts';
 export * from './tables/gallery/gallery-media.table.ts';
 export * from './tables/gallery/gallery-comments.table.ts';
 export * from './tables/jobs/jobs.table.ts';
+export * from './tables/gallery/gallery-media-likes.table.ts'

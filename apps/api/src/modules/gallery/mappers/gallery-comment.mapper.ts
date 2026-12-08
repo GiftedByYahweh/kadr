@@ -1,4 +1,4 @@
-import type { AdminGalleryCommentDto } from '@kadr/shared';
+import type { AdminGalleryCommentDto, ClientGalleryCommentDto } from '@kadr/shared';
 import type { galleryCommentsTable } from '@kadr/db';
 import type { GalleryComment } from '../entities/gallery-comment.entity.ts';
 
@@ -8,8 +8,9 @@ export const galleryCommentMapper = {
   toEntity(row: GalleryCommentRow): GalleryComment {
     return {
       id: row.id,
-      galleryMediaId: row.mediaId,
-      text: row.text,
+      mediaId: row.mediaId,
+      text: row.text,  
+      visitorIp: row.visitorIp,
       createdAt: row.createdAt,
     };
   },
@@ -21,4 +22,12 @@ export const galleryCommentMapper = {
       createdAt: comment.createdAt.toISOString(),
     };
   },
+
+  toClientDto(comment: GalleryComment): ClientGalleryCommentDto {
+    return {
+      id: comment.id,
+      text: comment.text,
+      createdAt: comment.createdAt.toISOString(),
+    }
+  }
 };

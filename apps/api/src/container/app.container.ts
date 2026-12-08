@@ -8,7 +8,7 @@ export const appContainer = (config: AppConfig, logger: Logger) => {
   const infrastructure = initInfrastructure(config, logger);
   const auth = initAuthContainer(config, infrastructure);
   const gallery = initGalleryContainer(config, infrastructure, auth.guard);
-  const routes = [auth.routes, gallery.routes];
+  const routes = [auth.routes, gallery.routes,  gallery.clientRoutes];
 
   return {
     infrastructure,

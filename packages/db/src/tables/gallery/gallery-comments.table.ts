@@ -9,9 +9,12 @@ export const galleryCommentsTable = pgTable(
       .notNull()
       .references(() => galleryMediaTable.id, { onDelete: 'cascade' }),
     text: text('text').notNull(),
+    visitorIp: text('visitorIp'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (table) => [index('gallery_comments_media_id_idx').on(table.mediaId)],
+  (table) => [
+    index('gallery_comments_media_id_idx').on(table.mediaId),
+  ],
 );

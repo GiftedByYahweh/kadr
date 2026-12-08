@@ -25,6 +25,12 @@ import {
   StartMediaUploadsUseCase,
   TrashGalleryUseCase,
   UpdateGalleryUseCase,
+  DrizzleGalleryMediaLikeRepository,
+  galleryClientRoutes,
+  ResolveGalleryAccessUseCase,
+  GetClientGalleryUseCase,
+  ToggleMediaUseCase,
+  AddMediaCommentUseCase,
 } from '@modules/gallery/index.ts';
 import type {
   GalleryMediaRepository,
@@ -185,7 +191,8 @@ export function initGalleryContainer(
   const { dbProvider } = infrastructure;
   const galleryRepository = new DrizzleGalleryRepository(dbProvider);
   const galleryMediaRepository = new DrizzleGalleryMediaRepository(dbProvider);
-
+  const galleryMediaLikeRepository = new DrizzleGalleryMediaLikeRepository(dbProvider);
+  const galleryCommentRepository = new DrizzleGalleryCommentRepository(dbProvider);
   const read = initReadUseCases(config, infrastructure, galleryRepository);
   const settings = initSettingsUseCases(
     config,
@@ -203,7 +210,25 @@ export function initGalleryContainer(
     galleryRepository,
     galleryMediaRepository,
   );
+  const resolveGalleryAccessUseCase = new ResolveGalleryAccessUseCase(galleryRepository);
 
+  const getClientGalleryUseCase = new GetClientGalleryUseCase(
+    galleryMediaRepository,
+    galleryMediaLikeRepository,
+    galleryCommentRepository,
+    resolveGalleryAccessUseCase,
+  );
+  const toggleMediaUseCase = new ToggleMediaUseCase(
+    resolveGalleryAccessUseCase,
+    galleryMediaRepository,
+    galleryMediaLikeRepository,
+  );
+  
+  const addMediaCommentUseCase = new AddMediaCommentUseCase(
+    resolveGalleryAccessUseCase,
+    galleryCommentRepository,
+    galleryMediaRepository,
+  );
   const routes = galleryRoutes({
     listGalleries: read.listGalleries,
     countGalleries: read.countGalleries,
@@ -226,5 +251,11 @@ export function initGalleryContainer(
     authGuard,
   });
 
-  return { routes };
+  const clientRoutes = galleryClientRoutes({
+    getClientGallery: getClientGalleryUseCase,
+    toggleMediaLike: toggleMediaUseCase,
+    addMediaComment: addMediaCommentUseCase,
+  });
+
+  return { routes, clientRoutes };
 }

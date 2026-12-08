@@ -21,6 +21,7 @@ import type {
   ListInGalleryInput,
   MoveAfterInput,
   UpdateInput,
+  FindManyByGalleryIdInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
@@ -125,6 +126,18 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
           inArray(galleryMediaTable.id, input.ids),
         ),
       );
+  }
+
+  async findManyByGalleryId(input: FindManyByGalleryIdInput): Promise<GalleryMedia[]> {
+    const rows = await this.db
+      .current()
+      .select(DrizzleGalleryMediaRepository.SELECTION) 
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId)) 
+      .where(eq(galleryMediaTable.galleryId, input.galleryId))
+      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id)); 
+
+    return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
   async moveAfter(input: MoveAfterInput): Promise<void> {
