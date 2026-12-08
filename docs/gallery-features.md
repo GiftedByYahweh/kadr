@@ -72,15 +72,10 @@ The client can:
 - **Comments** belong to a photo and have no author; they all come from the
   client side.
 - **Extra photo price** is a whole number in UAH.
-- **Submit selection, with history.** The client confirms the selection with
-  "Submit selection"; each submit saves a snapshot of the selected photos.
-  While the gallery is open the client can still change the selection, but the
-  change counts only after submitting again. Every submit is logged for the
-  photographer, e.g. "21:20 — 34 photos, +600 ₴", "21:30 — 31 photos, +150 ₴",
-  with what was added and removed compared to the previous submit. The
-  photographer works from the latest submitted selection and also sees when the
-  current likes differ from it ("changed after submit, not confirmed yet").
-  **Planned, not implemented yet.**
+- **No submit step.** Every like is sent to the API right away (optimistic
+  update in the UI, rolled back if the request fails). The photographer always
+  works from the current likes; there is no "Submit selection" button or
+  confirmation dialog.
 - **After expiry** the gallery link is fully blocked for the client.
 - **Trash instead of archive.** A gallery is in the trash when `trashed_at`
   is set; there is no status column. "Move to trash" turns the client link off and keeps everything
@@ -128,10 +123,6 @@ users ──< galleries ──< gallery_media ──< gallery_comments
   `is_cover` (at most one per gallery; without a cover the first photo by
   `position` is used).
 - `gallery_comments`: `media_id`, `text`, `created_at`.
-- `gallery_selection_submissions` (planned): `gallery_id`, `submitted_at`,
-  `media_ids` (snapshot of the selected media), `selected_count`,
-  `extra_total`. `galleries.selection_submitted_at` then becomes the time of
-  the latest submission.
 
 Schema source: `apps/api/src/modules/*/tables/`.
 

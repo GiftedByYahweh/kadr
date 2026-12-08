@@ -36,7 +36,7 @@
 .dialog__body {
   display: grid;
   gap: var(--space-5);
-  padding: var(--dialog-padding-top) var(--space-5) var(--space-6);
+  padding: var(--dialog-padding);
 }
 
 .dialog__header {

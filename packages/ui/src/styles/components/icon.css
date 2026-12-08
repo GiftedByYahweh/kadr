@@ -38,6 +38,10 @@
   mask-image: url('../../icons/send.svg');
 }
 
+.icon--smile {
+  mask-image: url('../../icons/smile.svg');
+}
+
 .icon--home {
   mask-image: url('../../icons/home.svg');
 }

@@ -53,7 +53,9 @@ function isTyping(event: Event) {
 function slidePadding() {
   const bar = parseFloat(cssToken('--viewer-bar-height'));
   const showsSidePanel = panelOpen && matchMedia(WIDE_SCREEN_QUERY).matches;
-  const panel = showsSidePanel ? parseFloat(cssToken('--panel-width')) : 0;
+  const panel = showsSidePanel
+    ? parseFloat(cssToken('--viewer-panel-width'))
+    : 0;
   return { top: bar, bottom: bar, left: 0, right: panel };
 }
 

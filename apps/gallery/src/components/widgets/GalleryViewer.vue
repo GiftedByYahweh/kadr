@@ -47,7 +47,7 @@ const viewerItems = computed(() =>
       />
     </template>
     <template v-if="current && index !== null" #footer>
-      <span class="text-upper"> {{ index + 1 }} / {{ items.length }} </span>
+      <span>{{ index + 1 }} / {{ items.length }}</span>
     </template>
     <template v-if="current && commentsOpen" #panel>
       <CommentsPanel

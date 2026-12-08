@@ -99,6 +99,6 @@
 @media (min-width: 801px) {
   .pswp--panel-open .pswp__footer,
   .pswp--panel-open .pswp__button--arrow--next {
-    right: var(--panel-width);
+    right: var(--viewer-panel-width);
   }
 }

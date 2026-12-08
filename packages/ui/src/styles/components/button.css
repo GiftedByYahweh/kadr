@@ -56,6 +56,11 @@
   color: var(--color-on-accent);
 }
 
+.btn--neutral {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
 .btn--block {
   width: 100%;
 }
@@ -100,4 +105,10 @@
 .btn--primary.btn--icon {
   border-color: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.btn--inverse {
+  border-color: var(--color-inverse-text);
+  color: var(--color-inverse-text);
+  backdrop-filter: blur(10px);
 }
