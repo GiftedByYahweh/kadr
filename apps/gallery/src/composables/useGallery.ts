@@ -31,7 +31,7 @@ const summary = computed(() =>
 );
 
 async function load() {
-  const token = window.location.pathname.split('/').pop() || '';
+  const token = window.location.pathname.split('/').pop() ?? '';
   gallery.value = await fetchGallery(token);
 }
 
@@ -41,7 +41,7 @@ async function toggleLike(mediaId: string) {
   const previous = item.likedAt;
   item.likedAt = previous ? null : new Date().toISOString();
   likeError.value = '';
-   const token = window.location.pathname.split('/').pop() || '';
+   const token = window.location.pathname.split('/').pop() ?? '';
   try {
     await setMediaLike({ mediaId,token, liked: previous === null });
   } catch (error) {

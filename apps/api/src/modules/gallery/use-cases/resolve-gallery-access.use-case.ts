@@ -7,7 +7,6 @@ import type { GalleryRepository } from '../repositories/gallery.repository.ts';
 
 export interface ResolveGalleryAccessInput {
     token: string;
-    mediaId?: string;
 }
 
 

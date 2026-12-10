@@ -1,12 +1,12 @@
-import { asc, inArray, sql } from 'drizzle-orm';
-import { type DbProvider, firstRowOrThrow, galleryCommentsTable } from '@kadr/db';
+import { asc, inArray, eq } from 'drizzle-orm';
+import { type DbProvider, firstRowOrThrow, galleryCommentsTable, galleryMediaTable } from '@kadr/db';
 import type { GalleryComment } from '../entities/gallery-comment.entity.ts';
 import { galleryCommentMapper } from '../mappers/gallery-comment.mapper.ts';
 import type {
-  CountByMediaIdsInput,
   CreateGalleryCommentInput,
   FindByMediaIdsInput,
   GalleryCommentRepository,
+  ListCommentsInGalleryInput,
 } from './gallery-comment.repository.ts';
 
 export class DrizzleGalleryCommentRepository implements GalleryCommentRepository {
@@ -36,23 +36,18 @@ export class DrizzleGalleryCommentRepository implements GalleryCommentRepository
       return galleryCommentMapper.toEntity(firstRowOrThrow(rows))
   }
 
-  async countByMediaIds(input: CountByMediaIdsInput): Promise<Record<string, number>> {
-    if(input.mediaIds.length === 0) return {};
-
+  async listInGallery(input: ListCommentsInGalleryInput): Promise<GalleryComment[]> {
     const rows = await this.db
-      .current()
-      .select({
-        mediaId: galleryCommentsTable.mediaId,
-        total: sql<number>`count(*)`.mapWith(Number),
-      })
-      .from(galleryCommentsTable)
-      .where(inArray(galleryCommentsTable.mediaId, input.mediaIds))
-      .groupBy(galleryCommentsTable.mediaId)
+    .current()
+    .select({ comment: galleryCommentsTable })
+    .from(galleryCommentsTable)
+    .innerJoin(
+      galleryCommentsTable,
+      eq(galleryMediaTable.id, galleryCommentsTable.mediaId)
+    )
+    .where(eq(galleryMediaTable.galleryId, input.galleryId))
 
-      const result: Record<string, number> = {};
-    for (const row of rows) {
-      result[row.mediaId] = Number(row.total);
-    }
-    return result;
+    return rows.map((row) => galleryCommentMapper.toEntity(row.comment))
   }
+  
 }

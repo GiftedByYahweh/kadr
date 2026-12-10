@@ -55,7 +55,6 @@ export type { ListGalleryMediaInput } from './use-cases/list-gallery-media.use-c
 export { ConfirmMediaUploadsUseCase } from './use-cases/confirm-media-uploads.use-case.ts';
 export type { ConfirmMediaUploadsInput } from './use-cases/confirm-media-uploads.use-case.ts';
 export { galleryRoutes } from './routes/gallery.routes.ts';
-export { DrizzleGalleryMediaLikeRepository } from './repositories/drizzle-gallery-media-like.repository.ts';
 export { galleryClientRoutes } from './routes/gallery-client.routes.ts';
 export { ResolveGalleryAccessUseCase } from './use-cases/resolve-gallery-access.use-case.ts';
 export { GetClientGalleryUseCase } from './use-cases/get-client-gallery.use-case.ts';

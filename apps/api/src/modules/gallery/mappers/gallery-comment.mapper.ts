@@ -8,7 +8,7 @@ export const galleryCommentMapper = {
   toEntity(row: GalleryCommentRow): GalleryComment {
     return {
       id: row.id,
-      mediaId: row.mediaId,
+      galleryMediaId: row.mediaId,
       text: row.text,  
       visitorIp: row.visitorIp,
       createdAt: row.createdAt,

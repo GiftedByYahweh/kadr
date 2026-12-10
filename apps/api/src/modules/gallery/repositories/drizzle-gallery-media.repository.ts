@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNotNull, max, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, max, sql, ne } from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
@@ -8,7 +8,10 @@ import {
   mediaTable,
 } from '@kadr/db';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
+import { MediaStatus } from '@kadr/shared';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
+import { DomainErrorCode } from '@kadr/shared';
+import { AppError } from '@common/error/app.error.ts';
 import type {
   CountInGalleryInput,
   CreateManyInput,
@@ -22,6 +25,8 @@ import type {
   MoveAfterInput,
   UpdateInput,
   FindManyByGalleryIdInput,
+  ToggleLikeInput,
+  ListReadyInGalleryInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
@@ -202,6 +207,37 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       limit: input.limit,
     });
     return rows.map((row) => galleryMediaMapper.toEntity(row));
+  }
+
+  async toggleLike(input: ToggleLikeInput): Promise<{ liked: boolean; }> {
+    const media = await this.findOneInGallery({ galleryId: input.galleryId, id: input.id });
+    if(!media) {
+      throw new AppError(DomainErrorCode.GALLERY_MEDIA_NOT_FOUND)
+    }
+     const newLikedAt = media.likedAt ? null: new Date();
+
+     await this.db
+       .current()
+       .update(galleryMediaTable)
+       .set({ likedAt: newLikedAt })
+       .where(eq(galleryMediaTable.id, input.id))
+       return { liked: newLikedAt !== null }
+  }
+
+  async listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]> {
+    const rows = await this.db
+      .current()
+      .select(DrizzleGalleryMediaRepository.SELECTION)
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          ne(mediaTable.status, MediaStatus.UPLOADING)
+        )
+      )
+      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id))
+       return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
   private static likedCondition(likedOnly: boolean | undefined) {

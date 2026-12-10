@@ -1,6 +1,6 @@
 export interface GalleryComment {
   id: string;
-  mediaId: string;
+  galleryMediaId: string;
   text: string;
   visitorIp: string | null;
   createdAt: Date;

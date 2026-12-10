@@ -62,6 +62,15 @@ export interface FindManyByGalleryIdInput {
   galleryId: string;
 }
 
+export interface ToggleLikeInput {
+  galleryId: string;
+  id: string; 
+}
+
+export interface ListReadyInGalleryInput {
+  galleryId: string;
+}
+
 export interface GalleryMediaRepository {
   countInGallery(input: CountInGalleryInput): Promise<number>;
   findLastPosition(input: FindLastPositionInput): Promise<number | null>;
@@ -74,11 +83,6 @@ export interface GalleryMediaRepository {
   moveAfter(input: MoveAfterInput): Promise<void>;
   findManyByGalleryId(input: FindManyByGalleryIdInput): Promise<GalleryMedia[]>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
-}
-export interface GalleryMediaLikeRepository {
-  exists(input: { mediaId: string; token: string }): Promise<boolean>;
-  create(input: { mediaId: string; token: string }): Promise<void>;
-  delete(input: { mediaId: string; token: string }): Promise<void>;
-  countByMedia(input: { mediaId: string }): Promise<number>;
-  findLikedMediaIds(input: { galleryId: string; token: string }): Promise<string[]>;
+  toggleLike(input: ToggleLikeInput): Promise<{ liked: boolean }>;
+  listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]>;
 }
