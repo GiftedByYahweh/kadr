@@ -1,17 +1,33 @@
 import type { ClientGalleryDto } from '@kadr/shared';
-import galleryMock from '../mocks/gallery.json';
+import { GalleryApiRoutes } from '@kadr/shared';
 
 export interface SetMediaLikeInput {
+  token: string;
   mediaId: string;
   liked: boolean;
 }
 
-export function fetchGallery(): Promise<ClientGalleryDto> {
-  const gallery: ClientGalleryDto = galleryMock;
-  return Promise.resolve(structuredClone(gallery));
+export async function fetchGallery(token: string): Promise<ClientGalleryDto> {
+  const url = GalleryApiRoutes.byToken.replace(':token', token);
+  
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (!response.ok) throw new Error('Failed to fetch gallery');
+  return response.json() as Promise<ClientGalleryDto>;
 }
 
-export function setMediaLike(input: SetMediaLikeInput): Promise<void> {
-  if (!input.mediaId) return Promise.reject(new Error('Фото не знайдено'));
-  return Promise.resolve();
+export async function setMediaLike(input: SetMediaLikeInput): Promise<void> {
+  const url = GalleryApiRoutes.mediaLike
+    .replace(':token', input.token)
+    .replace(':mediaId', input.mediaId);
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (!response.ok) throw new Error('Failed to toggle media like');
 }

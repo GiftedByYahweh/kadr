@@ -55,6 +55,10 @@ export interface DeleteInput {
   id: string;
 }
 
+export interface FindByShareTokenInput {
+  token: string;
+}
+
 export interface GalleryRepository {
   countActiveAndTrashed(
     input: CountActiveAndTrashedInput,
@@ -63,6 +67,7 @@ export interface GalleryRepository {
   findOwnedWithStats(
     input: FindOwnedWithStatsInput,
   ): Promise<GalleryWithStats | null>;
+  findByShareToken(input: FindByShareTokenInput): Promise<Gallery | null>;
   create(input: CreateInput): Promise<Gallery>;
   update(input: UpdateInput): Promise<void>;
   updateShareToken(input: UpdateShareTokenInput): Promise<void>;

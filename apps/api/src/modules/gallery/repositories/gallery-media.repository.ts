@@ -58,6 +58,19 @@ export interface CreateManyInput {
   items: NewGalleryMedia[];
 }
 
+export interface FindManyByGalleryIdInput {
+  galleryId: string;
+}
+
+export interface ToggleLikeInput {
+  galleryId: string;
+  id: string; 
+}
+
+export interface ListReadyInGalleryInput {
+  galleryId: string;
+}
+
 export interface GalleryMediaRepository {
   countInGallery(input: CountInGalleryInput): Promise<number>;
   findLastPosition(input: FindLastPositionInput): Promise<number | null>;
@@ -68,5 +81,8 @@ export interface GalleryMediaRepository {
   findLikedNames(input: FindLikedNamesInput): Promise<string[]>;
   update(input: UpdateInput): Promise<void>;
   moveAfter(input: MoveAfterInput): Promise<void>;
+  findManyByGalleryId(input: FindManyByGalleryIdInput): Promise<GalleryMedia[]>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
+  toggleLike(input: ToggleLikeInput): Promise<{ liked: boolean }>;
+  listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]>;
 }

@@ -11,6 +11,7 @@ import {
   MEDIA_NAME_MAX_LENGTH,
   MEDIA_DELETE_BATCH_MAX,
   MEDIA_UPLOAD_BATCH_MAX,
+  GALLERY_COMMENT_MAX_LENGTH,
 } from './constants.ts';
 import { Currency } from './types.ts';
 
@@ -39,6 +40,19 @@ export const galleryIdParamsSchema = z.object({
 export const galleryMediaParamsSchema = z.object({
   id: z.uuid(),
   mediaId: z.uuid(),
+});
+
+export const galleryClientMediaParamsSchema = z.object({
+  token: z.string().min(1),
+  mediaId: z.uuid(),
+});
+
+export const galleryTokenParamsSchema = z.object({
+   token: z.string().trim().min(1)
+});
+
+export const addMediaCommentRequestSchema = z.object({
+  text: z.string().trim().min(1).max(GALLERY_COMMENT_MAX_LENGTH)
 });
 
 export const listGalleriesQuerySchema = z.object({
@@ -104,6 +118,13 @@ export type UpdateGalleryRequest = z.infer<typeof updateGalleryRequestSchema>;
 export type RestoreGalleryRequest = z.infer<typeof restoreGalleryRequestSchema>;
 export type DeleteGalleryQuery = z.infer<typeof deleteGalleryQuerySchema>;
 export type MediaUploadFile = z.infer<typeof mediaUploadFileSchema>;
+export type GalleryTokenParams = z.infer<typeof galleryTokenParamsSchema>;
+export type GalleryClientMediaParams = z.infer<
+  typeof galleryClientMediaParamsSchema
+>;
+export type AddMediaCommentRequest = z.infer<
+  typeof addMediaCommentRequestSchema
+>;
 export type StartMediaUploadsRequest = z.infer<
   typeof startMediaUploadsRequestSchema
 >;
