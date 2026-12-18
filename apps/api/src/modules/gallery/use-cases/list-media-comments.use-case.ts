@@ -1,4 +1,4 @@
-import { DomainErrorCode, type AdminGalleryCommentDto } from '@kadr/shared';
+import { DomainErrorCode, type GalleryCommentDto } from '@kadr/shared';
 import { AppError } from '@common/error/app.error.ts';
 import type { UseCase } from '@common/use-case/use-case.ts';
 import { galleryCommentMapper } from '../mappers/gallery-comment.mapper.ts';
@@ -14,7 +14,7 @@ export interface ListMediaCommentsInput {
 
 export class ListMediaCommentsUseCase implements UseCase<
   ListMediaCommentsInput,
-  AdminGalleryCommentDto[]
+  GalleryCommentDto[]
 > {
   constructor(
     private readonly galleryRepository: GalleryRepository,
@@ -22,9 +22,7 @@ export class ListMediaCommentsUseCase implements UseCase<
     private readonly galleryCommentRepository: GalleryCommentRepository,
   ) {}
 
-  async execute(
-    input: ListMediaCommentsInput,
-  ): Promise<AdminGalleryCommentDto[]> {
+  async execute(input: ListMediaCommentsInput): Promise<GalleryCommentDto[]> {
     const gallery = await this.galleryRepository.findOwnedWithStats({
       id: input.galleryId,
       userId: input.userId,
@@ -42,6 +40,6 @@ export class ListMediaCommentsUseCase implements UseCase<
     const comments = await this.galleryCommentRepository.findByMedia({
       galleryMediaId: galleryMedia.id,
     });
-    return comments.map((comment) => galleryCommentMapper.toAdminDto(comment));
+    return comments.map((comment) => galleryCommentMapper.toDto(comment));
   }
 }

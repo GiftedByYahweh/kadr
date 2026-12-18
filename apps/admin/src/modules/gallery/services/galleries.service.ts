@@ -2,7 +2,7 @@ import {
   AdminApiRoutes,
   DomainErrorCode,
   type AdminGalleryCountsDto,
-  type AdminGalleryCommentDto,
+  type GalleryCommentDto,
   type AdminGalleryDto,
   type AdminGalleryListPageDto,
   type AdminGalleryMediaDto,
@@ -12,8 +12,7 @@ import {
   type MediaUploadTargetDto,
   type ApiResponse,
 } from '@kadr/shared';
-import { http } from '@kadr/shared/http';
-import { GENERIC_ERROR_MESSAGE } from '@/shared/services/error-messages.ts';
+import { http, unwrapResponse, type ErrorMessages } from '@kadr/shared/http';
 import type {
   ConfirmMediaUploadsInput,
   DeleteGalleryInput,
@@ -31,7 +30,7 @@ import type {
 const ID_PARAM = ':id';
 const MEDIA_ID_PARAM = ':mediaId';
 
-const GALLERY_ERROR_MESSAGES: Partial<Record<number, string>> = {
+const GALLERY_ERROR_MESSAGES: ErrorMessages = {
   [DomainErrorCode.GALLERY_NOT_FOUND]: 'Галерею не знайдено',
   [DomainErrorCode.GALLERY_TRASHED]: 'Галерея в кошику',
   [DomainErrorCode.GALLERY_RESTORE_NEEDS_EXPIRY]:
@@ -47,10 +46,7 @@ const GALLERY_ERROR_MESSAGES: Partial<Record<number, string>> = {
 };
 
 function unwrap<T>(response: ApiResponse<T>): T {
-  if (response.success) return response.data;
-  const message =
-    GALLERY_ERROR_MESSAGES[response.code] ?? GENERIC_ERROR_MESSAGE;
-  throw new Error(message);
+  return unwrapResponse(response, GALLERY_ERROR_MESSAGES);
 }
 
 function listUrl(query: GalleryListQuery): string {
@@ -169,11 +165,11 @@ export const galleriesService = {
 
   mediaComments: async (
     input: GalleryMediaInput,
-  ): Promise<AdminGalleryCommentDto[]> => {
+  ): Promise<GalleryCommentDto[]> => {
     const path = AdminApiRoutes.galleries.mediaComments
       .replace(ID_PARAM, input.galleryId)
       .replace(MEDIA_ID_PARAM, input.mediaId);
-    return unwrap(await http.get<AdminGalleryCommentDto[]>(path));
+    return unwrap(await http.get<GalleryCommentDto[]>(path));
   },
 
   moveMedia: async (input: MoveGalleryMediaInput): Promise<void> => {

@@ -1,6 +1,12 @@
 import { selectionSummary, type ClientGalleryDto } from '@kadr/shared';
+import { GENERIC_ERROR_MESSAGE } from '@kadr/shared/http';
 import { computed, ref } from 'vue';
-import { fetchGallery, setMediaLike } from '../services/gallery.service.ts';
+import {
+  addMediaComment,
+  fetchGallery,
+  readGalleryToken,
+  setMediaLike,
+} from '../services/gallery.service.ts';
 
 export const GalleryFilter = {
   ALL: 'all',
@@ -9,9 +15,11 @@ export const GalleryFilter = {
 
 export type GalleryFilter = (typeof GalleryFilter)[keyof typeof GalleryFilter];
 
+const token = readGalleryToken();
 const gallery = ref<ClientGalleryDto | null>(null);
 const filter = ref<GalleryFilter>(GalleryFilter.ALL);
-const likeError = ref('');
+const loadError = ref('');
+const actionError = ref('');
 
 const media = computed(() => gallery.value?.media ?? []);
 const likedMedia = computed(() =>
@@ -30,32 +38,45 @@ const summary = computed(() =>
     : null,
 );
 
-async function load() {
-  gallery.value = await fetchGallery();
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : GENERIC_ERROR_MESSAGE;
 }
 
-async function toggleLike(mediaId: string) {
-  const item = media.value.find((candidate) => candidate.id === mediaId);
-  if (!item) return;
-  const previous = item.likedAt;
-  item.likedAt = previous ? null : new Date().toISOString();
-  likeError.value = '';
+function findMedia(mediaId: string) {
+  return media.value.find((candidate) => candidate.id === mediaId);
+}
+
+async function load() {
+  loadError.value = '';
   try {
-    await setMediaLike({ mediaId, liked: previous === null });
+    gallery.value = await fetchGallery(token);
   } catch (error) {
-    item.likedAt = previous;
-    likeError.value =
-      error instanceof Error ? error.message : 'Не вдалося зберегти вибір';
+    loadError.value = errorMessage(error);
   }
 }
 
-function addComment(mediaId: string, text: string) {
-  const item = media.value.find((candidate) => candidate.id === mediaId);
-  item?.comments.push({
-    id: crypto.randomUUID(),
-    text,
-    createdAt: new Date().toISOString(),
-  });
+async function toggleLike(mediaId: string) {
+  const item = findMedia(mediaId);
+  if (!item) return;
+  const previous = item.likedAt;
+  item.likedAt = previous ? null : new Date().toISOString();
+  actionError.value = '';
+  try {
+    await setMediaLike({ token, mediaId }, { liked: previous === null });
+  } catch (error) {
+    item.likedAt = previous;
+    actionError.value = errorMessage(error);
+  }
+}
+
+async function addComment(mediaId: string, text: string) {
+  actionError.value = '';
+  try {
+    const comment = await addMediaComment({ token, mediaId }, { text });
+    findMedia(mediaId)?.comments.push(comment);
+  } catch (error) {
+    actionError.value = errorMessage(error);
+  }
 }
 
 export function useGallery() {
@@ -66,7 +87,8 @@ export function useGallery() {
     likedMedia,
     visibleMedia,
     summary,
-    likeError,
+    loadError,
+    actionError,
     load,
     toggleLike,
     addComment,

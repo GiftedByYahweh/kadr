@@ -6,8 +6,7 @@ import {
   type CurrentUserDto,
   type LoginRequest,
 } from '@kadr/shared';
-import { http } from '@kadr/shared/http';
-import { GENERIC_ERROR_MESSAGE } from '@/shared/services/error-messages.ts';
+import { GENERIC_ERROR_MESSAGE, http } from '@kadr/shared/http';
 
 const LOGIN_ERROR_MESSAGES: Partial<Record<number, string>> = {
   [DomainErrorCode.INVALID_CREDENTIALS]: 'Невірний email або пароль',

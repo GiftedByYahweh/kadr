@@ -3,14 +3,14 @@ import { AppEmptyState, LikeButton, PhotoCard } from '@kadr/ui';
 import { useGallery } from '../../composables/useGallery.ts';
 import { useViewer } from '../../composables/useViewer.ts';
 
-const { visibleMedia, likeError, toggleLike } = useGallery();
+const { visibleMedia, actionError, toggleLike } = useGallery();
 const { open } = useViewer();
 </script>
 
 <template>
   <div class="gallery-grid">
-    <p v-if="likeError" class="notice notice--danger" role="alert">
-      {{ likeError }}
+    <p v-if="actionError" class="notice notice--danger" role="alert">
+      {{ actionError }}
     </p>
     <ul v-if="visibleMedia.length" class="grid">
       <li

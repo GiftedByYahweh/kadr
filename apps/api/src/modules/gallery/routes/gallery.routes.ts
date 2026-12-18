@@ -23,9 +23,13 @@ import type { StartMediaUploadsUseCase } from '../use-cases/start-media-uploads.
 import type { RestoreGalleryUseCase } from '../use-cases/restore-gallery.use-case.ts';
 import type { TrashGalleryUseCase } from '../use-cases/trash-gallery.use-case.ts';
 import type { UpdateGalleryUseCase } from '../use-cases/update-gallery.use-case.ts';
+import {
+  type GalleryClientRoutesOptions,
+  registerClientRoutes,
+} from './gallery-client.routes.ts';
 import { galleryRouteSchemas } from './gallery.schema.ts';
 
-export interface GalleryRoutesOptions {
+export interface GalleryRoutesOptions extends GalleryClientRoutesOptions {
   listGalleries: ListGalleriesUseCase;
   countGalleries: CountGalleriesUseCase;
   getGallery: GetGalleryUseCase;
@@ -64,6 +68,7 @@ export function galleryRoutes(
     registerMediaEditRoutes(server, options, guard);
     registerMediaOrderRoutes(server, options, guard);
     registerSelectionRoutes(server, options, guard);
+    registerClientRoutes(server, options);
     done();
   };
 }

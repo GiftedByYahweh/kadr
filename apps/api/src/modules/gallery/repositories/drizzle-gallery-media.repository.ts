@@ -7,6 +7,7 @@ import {
   keysetPaginationQuery,
   mediaTable,
 } from '@kadr/db';
+import { MediaStatus } from '@kadr/shared';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
 import type {
@@ -21,6 +22,7 @@ import type {
   ListInGalleryInput,
   MoveAfterInput,
   UpdateInput,
+  ListReadyInGalleryInput,
 } from './gallery-media.repository.ts';
 
 export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
@@ -118,7 +120,7 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     await this.db
       .current()
       .update(galleryMediaTable)
-      .set({ isCover: input.isCover })
+      .set({ isCover: input.isCover, likedAt: input.likedAt })
       .where(
         and(
           eq(galleryMediaTable.galleryId, input.galleryId),
@@ -188,6 +190,24 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       cursor: input.after,
       limit: input.limit,
     });
+    return rows.map((row) => galleryMediaMapper.toEntity(row));
+  }
+
+  async listReadyInGallery(
+    input: ListReadyInGalleryInput,
+  ): Promise<GalleryMedia[]> {
+    const rows = await this.db
+      .current()
+      .select(DrizzleGalleryMediaRepository.SELECTION)
+      .from(galleryMediaTable)
+      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId))
+      .where(
+        and(
+          eq(galleryMediaTable.galleryId, input.galleryId),
+          eq(mediaTable.status, MediaStatus.READY),
+        ),
+      )
+      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id));
     return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 

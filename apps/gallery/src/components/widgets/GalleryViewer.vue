@@ -5,7 +5,7 @@ import { computed } from 'vue';
 import { useGallery } from '../../composables/useGallery.ts';
 import { useViewer } from '../../composables/useViewer.ts';
 
-const { toggleLike, addComment } = useGallery();
+const { toggleLike, addComment, actionError } = useGallery();
 const { items, index, current, commentsOpen, change, close, toggleComments } =
   useViewer();
 
@@ -48,6 +48,7 @@ const viewerItems = computed(() =>
     </template>
     <template v-if="current && index !== null" #footer>
       <span>{{ index + 1 }} / {{ items.length }}</span>
+      <span v-if="actionError" role="alert">{{ actionError }}</span>
     </template>
     <template v-if="current && commentsOpen" #panel>
       <CommentsPanel

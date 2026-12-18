@@ -32,7 +32,8 @@ export interface FindCoverInput {
 export interface UpdateInput {
   galleryId: string;
   ids: string[];
-  isCover: boolean;
+  isCover?: boolean;
+  likedAt?: Date | null;
 }
 
 export interface MoveAfterInput {
@@ -58,6 +59,10 @@ export interface CreateManyInput {
   items: NewGalleryMedia[];
 }
 
+export interface ListReadyInGalleryInput {
+  galleryId: string;
+}
+
 export interface GalleryMediaRepository {
   countInGallery(input: CountInGalleryInput): Promise<number>;
   findLastPosition(input: FindLastPositionInput): Promise<number | null>;
@@ -69,4 +74,5 @@ export interface GalleryMediaRepository {
   update(input: UpdateInput): Promise<void>;
   moveAfter(input: MoveAfterInput): Promise<void>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
+  listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]>;
 }

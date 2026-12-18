@@ -32,6 +32,7 @@ import type {
   GalleryRepository,
   UpdateInput,
   UpdateShareTokenInput,
+  FindByShareTokenInput,
 } from './gallery.repository.ts';
 
 export class DrizzleGalleryRepository implements GalleryRepository {
@@ -49,6 +50,19 @@ export class DrizzleGalleryRepository implements GalleryRepository {
     const row = rows[0];
     if (!row) return null;
     return galleryMapper.toEntityWithStats(row);
+  }
+
+  async findByShareToken(
+    input: FindByShareTokenInput,
+  ): Promise<Gallery | null> {
+    const rows = await this.db
+      .current()
+      .select()
+      .from(galleriesTable)
+      .where(eq(galleriesTable.shareToken, input.shareToken));
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMapper.toEntity(row);
   }
 
   async listWithStats(input: ListWithStatsInput): Promise<GalleryWithStats[]> {

@@ -9,7 +9,12 @@ allowBuilds:
   vue-demi: true
 
 overrides:
-  cross-spawn: '7.1.0'
+  cross-spawn: '^7.1.1'
+  minimatch: '^11.0.8'
+  css-what: '^8.1.0'
+  '@esbuild-kit/core-utils>esbuild': '^0.25.12'
+  '@astrojs/compiler-binding-wasm32-wasi>@emnapi/runtime': '^1.11.3'
+  '@astrojs/compiler-binding-wasm32-wasi>@emnapi/core': '^1.11.3'
 
 auditConfig:
   ignoreGhsas:

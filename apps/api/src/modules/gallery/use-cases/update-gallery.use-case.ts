@@ -32,7 +32,11 @@ export class UpdateGalleryUseCase implements UseCase<
     if (current.trashedAt !== null) {
       throw new AppError(DomainErrorCode.GALLERY_TRASHED);
     }
-    if (input.expiresAt && input.expiresAt <= new Date()) {
+    const isExpiryInPast = galleryService.isExpired(
+      input.expiresAt,
+      new Date(),
+    );
+    if (isExpiryInPast) {
       throw new AppError(DomainErrorCode.GALLERY_EXPIRY_IN_PAST);
     }
 

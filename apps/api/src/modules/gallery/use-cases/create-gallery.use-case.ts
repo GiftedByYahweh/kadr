@@ -26,7 +26,11 @@ export class CreateGalleryUseCase implements UseCase<
   ) {}
 
   async execute(input: CreateGalleryInput): Promise<AdminGalleryDto> {
-    if (input.expiresAt !== null && input.expiresAt <= new Date()) {
+    const isExpiryInPast = galleryService.isExpired(
+      input.expiresAt,
+      new Date(),
+    );
+    if (isExpiryInPast) {
       throw new AppError(DomainErrorCode.GALLERY_EXPIRY_IN_PAST);
     }
 

@@ -1,4 +1,4 @@
-import type { AdminGalleryCommentDto } from '@kadr/shared';
+import type { GalleryCommentDto } from '@kadr/shared';
 import type { galleryCommentsTable } from '@kadr/db';
 import type { GalleryComment } from '../entities/gallery-comment.entity.ts';
 
@@ -14,7 +14,7 @@ export const galleryCommentMapper = {
     };
   },
 
-  toAdminDto(comment: GalleryComment): AdminGalleryCommentDto {
+  toDto(comment: GalleryComment): GalleryCommentDto {
     return {
       id: comment.id,
       text: comment.text,
