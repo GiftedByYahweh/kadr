@@ -32,7 +32,8 @@ export interface FindCoverInput {
 export interface UpdateInput {
   galleryId: string;
   ids: string[];
-  isCover: boolean;
+  isCover?: boolean;
+  likedAt?: Date | null;
 }
 
 export interface MoveAfterInput {
@@ -58,15 +59,6 @@ export interface CreateManyInput {
   items: NewGalleryMedia[];
 }
 
-export interface FindManyByGalleryIdInput {
-  galleryId: string;
-}
-
-export interface ToggleLikeInput {
-  galleryId: string;
-  id: string; 
-}
-
 export interface ListReadyInGalleryInput {
   galleryId: string;
 }
@@ -81,8 +73,6 @@ export interface GalleryMediaRepository {
   findLikedNames(input: FindLikedNamesInput): Promise<string[]>;
   update(input: UpdateInput): Promise<void>;
   moveAfter(input: MoveAfterInput): Promise<void>;
-  findManyByGalleryId(input: FindManyByGalleryIdInput): Promise<GalleryMedia[]>;
   listInGallery(input: ListInGalleryInput): Promise<GalleryMedia[]>;
-  toggleLike(input: ToggleLikeInput): Promise<{ liked: boolean }>;
   listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]>;
 }

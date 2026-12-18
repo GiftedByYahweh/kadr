@@ -1,7 +1,7 @@
 import type { MediaStatus } from '../media/index.ts';
 import type { Currency } from './types.ts';
 
-export interface ClientGalleryCommentDto {
+export interface GalleryCommentDto {
   id: string;
   text: string;
   createdAt: string;
@@ -14,13 +14,12 @@ export interface ClientGalleryMediaDto {
   width: number;
   height: number;
   likedAt: string | null;
-  comments: ClientGalleryCommentDto[];
+  comments: GalleryCommentDto[];
 }
 
 export interface ClientGalleryDto {
   title: string;
-  subtitle: string;
-  coverUrl: string;
+  coverUrl: string | null;
   includedCount: number;
   extraPrice: number;
   media: ClientGalleryMediaDto[];
@@ -58,12 +57,6 @@ export interface AdminGalleryCountsDto {
 export interface MediaUploadTargetDto {
   mediaId: string;
   uploadUrl: string;
-}
-
-export interface AdminGalleryCommentDto {
-  id: string;
-  text: string;
-  createdAt: string;
 }
 
 export interface LikedMediaNamesDto {

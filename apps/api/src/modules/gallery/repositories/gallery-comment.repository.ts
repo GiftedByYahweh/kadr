@@ -1,21 +1,20 @@
 import type { GalleryComment } from '../entities/gallery-comment.entity.ts';
 
-export interface FindByMediaIdsInput {
-  mediaIds: string[];
+export interface FindByMediaInput {
+  galleryMediaId: string;
 }
 
-export interface ListCommentsInGalleryInput {
+export interface ListInGalleryInput {
   galleryId: string;
 }
 
-export interface GalleryCommentRepository {
-  findByMediaIds(input: FindByMediaIdsInput): Promise<GalleryComment[]>;
-  create(input: CreateGalleryCommentInput): Promise<GalleryComment>;
-  listInGallery(input: ListCommentsInGalleryInput): Promise<GalleryComment[]>
+export interface CreateInput {
+  galleryMediaId: string;
+  text: string;
 }
 
-export interface CreateGalleryCommentInput {
-  mediaId: string;
-  text: string;
-  visitorIp: string | null;
+export interface GalleryCommentRepository {
+  findByMedia(input: FindByMediaInput): Promise<GalleryComment[]>;
+  listInGallery(input: ListInGalleryInput): Promise<GalleryComment[]>;
+  create(input: CreateInput): Promise<GalleryComment>;
 }

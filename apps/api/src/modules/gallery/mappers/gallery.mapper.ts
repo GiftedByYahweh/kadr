@@ -2,7 +2,9 @@ import type {
   AdminGalleryCountsDto,
   AdminGalleryDto,
   AdminGalleryListItemDto,
+  ClientGalleryDto,
 } from '@kadr/shared';
+import type { MediaViewUrls } from '@common/media/media-view-urls.builder.ts';
 import { toIsoOrNull } from '@common/utils/date.ts';
 import type {
   Gallery,
@@ -10,10 +12,9 @@ import type {
   GalleryWithStats,
 } from '../entities/gallery.entity.ts';
 import type { galleriesTable } from '@kadr/db';
-import type { ClientGalleryDto } from '@kadr/shared';
 import type { GalleryComment } from '../entities/gallery-comment.entity.ts';
-import { galleryCommentMapper } from './gallery-comment.mapper.ts';
 import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
+import { galleryMediaMapper } from './gallery-media.mapper.ts';
 
 type GalleryRow = typeof galleriesTable.$inferSelect;
 
@@ -91,31 +92,27 @@ export const galleryMapper = {
     };
   },
 
-  toClientGalleryDto(params: {
+  toClientGalleryDto(
     gallery: Gallery,
-    mediaList: GalleryMedia[],
-    commentsByMedia: Map<string, GalleryComment[]>;
-    urls: Map<string, string>;
-  }): ClientGalleryDto {
+    media: GalleryMedia[],
+    viewUrls: Map<string, MediaViewUrls>,
+    commentsByMedia: Map<string, GalleryComment[]>,
+  ): ClientGalleryDto {
+    const previewUrl = (item: GalleryMedia) =>
+      viewUrls.get(item.media.id)?.previewUrl ?? null;
+    const cover = media.find((item) => item.isCover) ?? media[0];
     return {
-      title: params.gallery.title,
-      subtitle: '', 
-      coverUrl: '',
-      includedCount: params.gallery.includedCount,
-      extraPrice: params.gallery.extraPrice,
-      media: params.mediaList.map((item) =>{
-        const comments = params.commentsByMedia.get(item.id) ?? [];
-
-      return {
-          id: item.id,
-          originalName: item.media.originalName,
-          previewUrl: params.urls.get(item.id) ?? '',
-          width: item.media.width ?? 0,
-          height: item.media.height ?? 0,
-          likedAt: item.likedAt ? item.likedAt.toISOString() : null,
-          comments: comments.map((c) => galleryCommentMapper.toClientDto(c)),
-      }
-      })
-    }
-  }
+      title: gallery.title,
+      coverUrl: cover ? previewUrl(cover) : null,
+      includedCount: gallery.includedCount,
+      extraPrice: gallery.extraPrice,
+      media: media.map((item) =>
+        galleryMediaMapper.toClientDto(
+          item,
+          previewUrl(item) ?? '',
+          commentsByMedia.get(item.id) ?? [],
+        ),
+      ),
+    };
+  },
 };

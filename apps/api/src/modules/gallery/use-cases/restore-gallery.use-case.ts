@@ -37,11 +37,13 @@ export class RestoreGalleryUseCase implements UseCase<
       return galleryMapper.toAdminDto(gallery, shareUrl, null);
     }
 
-    const isExpired = gallery.expiresAt && gallery.expiresAt <= new Date();
+    const now = new Date();
+    const isExpired = galleryService.isExpired(gallery.expiresAt, now);
     if (isExpired && input.expiresAt === undefined) {
       throw new AppError(DomainErrorCode.GALLERY_RESTORE_NEEDS_EXPIRY);
     }
-    if (input.expiresAt && input.expiresAt <= new Date()) {
+    const isExpiryInPast = galleryService.isExpired(input.expiresAt, now);
+    if (isExpiryInPast) {
       throw new AppError(DomainErrorCode.GALLERY_EXPIRY_IN_PAST);
     }
 

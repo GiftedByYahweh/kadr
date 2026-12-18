@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNotNull, max, sql, ne } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import {
   type DbProvider,
   firstRowOrThrow,
@@ -7,11 +7,9 @@ import {
   keysetPaginationQuery,
   mediaTable,
 } from '@kadr/db';
-import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { MediaStatus } from '@kadr/shared';
+import type { GalleryMedia } from '../entities/gallery-media.entity.ts';
 import { galleryMediaMapper } from '../mappers/gallery-media.mapper.ts';
-import { DomainErrorCode } from '@kadr/shared';
-import { AppError } from '@common/error/app.error.ts';
 import type {
   CountInGalleryInput,
   CreateManyInput,
@@ -24,8 +22,6 @@ import type {
   ListInGalleryInput,
   MoveAfterInput,
   UpdateInput,
-  FindManyByGalleryIdInput,
-  ToggleLikeInput,
   ListReadyInGalleryInput,
 } from './gallery-media.repository.ts';
 
@@ -124,25 +120,13 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     await this.db
       .current()
       .update(galleryMediaTable)
-      .set({ isCover: input.isCover })
+      .set({ isCover: input.isCover, likedAt: input.likedAt })
       .where(
         and(
           eq(galleryMediaTable.galleryId, input.galleryId),
           inArray(galleryMediaTable.id, input.ids),
         ),
       );
-  }
-
-  async findManyByGalleryId(input: FindManyByGalleryIdInput): Promise<GalleryMedia[]> {
-    const rows = await this.db
-      .current()
-      .select(DrizzleGalleryMediaRepository.SELECTION) 
-      .from(galleryMediaTable)
-      .innerJoin(mediaTable, eq(mediaTable.id, galleryMediaTable.mediaId)) 
-      .where(eq(galleryMediaTable.galleryId, input.galleryId))
-      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id)); 
-
-    return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
   async moveAfter(input: MoveAfterInput): Promise<void> {
@@ -209,22 +193,9 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
     return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
-  async toggleLike(input: ToggleLikeInput): Promise<{ liked: boolean; }> {
-    const media = await this.findOneInGallery({ galleryId: input.galleryId, id: input.id });
-    if(!media) {
-      throw new AppError(DomainErrorCode.GALLERY_MEDIA_NOT_FOUND)
-    }
-     const newLikedAt = media.likedAt ? null: new Date();
-
-     await this.db
-       .current()
-       .update(galleryMediaTable)
-       .set({ likedAt: newLikedAt })
-       .where(eq(galleryMediaTable.id, input.id))
-       return { liked: newLikedAt !== null }
-  }
-
-  async listReadyInGallery(input: ListReadyInGalleryInput): Promise<GalleryMedia[]> {
+  async listReadyInGallery(
+    input: ListReadyInGalleryInput,
+  ): Promise<GalleryMedia[]> {
     const rows = await this.db
       .current()
       .select(DrizzleGalleryMediaRepository.SELECTION)
@@ -233,11 +204,11 @@ export class DrizzleGalleryMediaRepository implements GalleryMediaRepository {
       .where(
         and(
           eq(galleryMediaTable.galleryId, input.galleryId),
-          ne(mediaTable.status, MediaStatus.UPLOADING)
-        )
+          eq(mediaTable.status, MediaStatus.READY),
+        ),
       )
-      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id))
-       return rows.map((row) => galleryMediaMapper.toEntity(row));
+      .orderBy(asc(galleryMediaTable.position), asc(galleryMediaTable.id));
+    return rows.map((row) => galleryMediaMapper.toEntity(row));
   }
 
   private static likedCondition(likedOnly: boolean | undefined) {

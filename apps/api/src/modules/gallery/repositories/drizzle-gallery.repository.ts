@@ -3,8 +3,6 @@ import {
   and,
   desc,
   eq,
-  gt,
-  or,
   isNotNull,
   isNull,
   ne,
@@ -54,21 +52,17 @@ export class DrizzleGalleryRepository implements GalleryRepository {
     return galleryMapper.toEntityWithStats(row);
   }
 
-  async findByShareToken(input: FindByShareTokenInput): Promise<Gallery | null> {
+  async findByShareToken(
+    input: FindByShareTokenInput,
+  ): Promise<Gallery | null> {
     const rows = await this.db
       .current()
       .select()
       .from(galleriesTable)
-      .where(
-        and(
-          eq(galleriesTable.shareToken, input.token),
-          isNull(galleriesTable.trashedAt),
-          or(isNull(galleriesTable.expiresAt), gt(galleriesTable.expiresAt, new Date()))
-        ),
-      );
-      const row = rows[0]
-      if(!row) return null;
-    return galleryMapper.toEntity(row)
+      .where(eq(galleriesTable.shareToken, input.shareToken));
+    const row = rows[0];
+    if (!row) return null;
+    return galleryMapper.toEntity(row);
   }
 
   async listWithStats(input: ListWithStatsInput): Promise<GalleryWithStats[]> {

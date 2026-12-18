@@ -56,7 +56,7 @@ export interface DeleteInput {
 }
 
 export interface FindByShareTokenInput {
-  token: string;
+  shareToken: string;
 }
 
 export interface GalleryRepository {

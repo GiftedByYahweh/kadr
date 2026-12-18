@@ -25,10 +25,8 @@ import {
   StartMediaUploadsUseCase,
   TrashGalleryUseCase,
   UpdateGalleryUseCase,
-  galleryClientRoutes,
-  ResolveGalleryAccessUseCase,
   GetClientGalleryUseCase,
-  ToggleMediaUseCase,
+  SetMediaLikeUseCase,
   AddMediaCommentUseCase,
 } from '@modules/gallery/index.ts';
 import type {
@@ -36,7 +34,6 @@ import type {
   GalleryRepository,
 } from '@modules/gallery/index.ts';
 import type { InfrastructureContainer } from './infrastructure.container.ts';
-import type { GalleryCommentRepository } from '@modules/gallery/repositories/gallery-comment.repository.ts';
 
 function initUploadUseCases(
   infrastructure: InfrastructureContainer,
@@ -183,30 +180,30 @@ function initTrashUseCases(
   return { trashGallery, restoreGallery, deleteGallery };
 }
 
-export function initClientUseCases(
+function initClientUseCases(
   infrastructure: InfrastructureContainer,
   galleryRepository: GalleryRepository,
   galleryMediaRepository: GalleryMediaRepository,
-  galleryCommentRepository: GalleryCommentRepository,
 ) {
-  const resolveGalleryAccess = new ResolveGalleryAccessUseCase(galleryRepository);
-  const getClientGalleryUseCase = new GetClientGalleryUseCase(
+  const galleryCommentRepository = new DrizzleGalleryCommentRepository(
+    infrastructure.dbProvider,
+  );
+  const getClientGallery = new GetClientGalleryUseCase(
     galleryRepository,
     galleryMediaRepository,
     galleryCommentRepository,
     infrastructure.fileStorage,
   );
-  const toggleMediaUseCase = new ToggleMediaUseCase(
-    resolveGalleryAccess,
+  const setMediaLike = new SetMediaLikeUseCase(
+    galleryRepository,
     galleryMediaRepository,
   );
-  const addMediaCommentUseCase = new AddMediaCommentUseCase(
-    resolveGalleryAccess,
-    galleryCommentRepository,
+  const addMediaComment = new AddMediaCommentUseCase(
+    galleryRepository,
     galleryMediaRepository,
-  )
-
-  return { getClientGalleryUseCase, toggleMediaUseCase, addMediaCommentUseCase }
+    galleryCommentRepository,
+  );
+  return { getClientGallery, setMediaLike, addMediaComment };
 }
 
 export function initGalleryContainer(
@@ -217,13 +214,7 @@ export function initGalleryContainer(
   const { dbProvider } = infrastructure;
   const galleryRepository = new DrizzleGalleryRepository(dbProvider);
   const galleryMediaRepository = new DrizzleGalleryMediaRepository(dbProvider);
-  const galleryCommentRepository = new DrizzleGalleryCommentRepository(dbProvider);
-  const client = initClientUseCases(
-  infrastructure,
-  galleryRepository,
-  galleryMediaRepository,
-  galleryCommentRepository,
-);
+
   const read = initReadUseCases(config, infrastructure, galleryRepository);
   const settings = initSettingsUseCases(
     config,
@@ -241,7 +232,13 @@ export function initGalleryContainer(
     galleryRepository,
     galleryMediaRepository,
   );
-  const adminRoutes = galleryRoutes({
+  const client = initClientUseCases(
+    infrastructure,
+    galleryRepository,
+    galleryMediaRepository,
+  );
+
+  const routes = galleryRoutes({
     listGalleries: read.listGalleries,
     countGalleries: read.countGalleries,
     getGallery: read.getGallery,
@@ -260,14 +257,11 @@ export function initGalleryContainer(
     moveGalleryMedia: media.moveGalleryMedia,
     getLikedMediaNames: media.getLikedMediaNames,
     listMediaComments: media.listMediaComments,
+    getClientGallery: client.getClientGallery,
+    setMediaLike: client.setMediaLike,
+    addMediaComment: client.addMediaComment,
     authGuard,
   });
 
-  const clientRoutes = galleryClientRoutes({
-    getClientGallery: client.getClientGalleryUseCase,
-    toggleMediaLike: client.toggleMediaUseCase,
-    addMediaComment: client.addMediaCommentUseCase,
-  });
-
-  return { adminRoutes, clientRoutes };
+  return { routes };
 }

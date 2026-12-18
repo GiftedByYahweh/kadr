@@ -1,18 +1,22 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue';
+
+const props = defineProps<{
   title: string;
-  subtitle: string;
-  coverUrl: string;
+  coverUrl: string | null;
 }>();
+
+const heroStyle = computed(() =>
+  props.coverUrl ? { backgroundImage: `url(${props.coverUrl})` } : {},
+);
 </script>
 
 <template>
-  <section class="hero" :style="{ backgroundImage: `url(${coverUrl})` }">
+  <section class="hero" :style="heroStyle">
     <div class="hero__overlay">
       <h1 class="text-display text-italic motion-rise-in hero__title">
         {{ title }}
       </h1>
-      <p class="text-upper motion-rise-in hero__date">{{ subtitle }}</p>
       <a
         class="hero__scroll motion-fade-in"
         href="#photos"
@@ -45,17 +49,6 @@ defineProps<{
 
 .hero__title {
   --motion-delay: 150ms;
-}
-
-.hero__date {
-  --motion-delay: 500ms;
-  font-size: 16px;
-}
-
-@media (min-width: 801px) {
-  .hero__date {
-    font-size: var(--font-size-lead);
-  }
 }
 
 .hero__scroll {
