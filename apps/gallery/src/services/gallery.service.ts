@@ -36,7 +36,7 @@ export function readGalleryToken(): string {
 export async function fetchGallery(token: string): Promise<ClientGalleryDto> {
   const url = GalleryApiRoutes.byToken.replace(TOKEN_PARAM, token);
   const response = await http.get<ClientGalleryDto>(url);
-  return unwrapResponse(response, GALLERY_ERROR_MESSAGES)
+  return unwrapResponse(response, GALLERY_ERROR_MESSAGES);
 }
 
 export async function setMediaLike(
