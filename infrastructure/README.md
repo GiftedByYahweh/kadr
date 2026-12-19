@@ -1,12 +1,15 @@
 # Infrastructure
 
-Terraform for Cloudflare. Same layout as pozr-infrastructure.
+Terraform for Cloudflare and Hetzner. Prod setup: `docs/deploy.md`. Same layout as pozr-infrastructure.
 
 ```
 environments/
   dev/             # dev: R2 bucket kadr-dev for local development
+  prod/            # prod: Hetzner server, Cloudflare DNS, R2 bucket kadr-prod
 modules/
   storage/         # R2 bucket + CORS for direct browser uploads
+  server/          # Hetzner server, firewall, cloud-init (Docker, deploy user)
+  dns/             # Cloudflare A/AAAA records for the site addresses
 ```
 
 State is local (`environments/<env>/terraform.tfstate`, not committed).

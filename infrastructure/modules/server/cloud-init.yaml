@@ -1,0 +1,13 @@
+#cloud-config
+users:
+  - default
+  - name: ${deploy_user}
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${deploy_public_key}
+
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ${deploy_user}
+  - install -d -m 750 -o ${deploy_user} -g ${deploy_user} ${app_dir}

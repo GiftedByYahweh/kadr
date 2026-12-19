@@ -50,6 +50,10 @@ reload.
 | `pnpm lint`        | Lint all packages with ESLint              |
 | `pnpm format`      | Format code with Prettier                  |
 
+## Deploy
+
+See [docs/deploy.md](docs/deploy.md).
+
 ## Ports
 
 | Service    | Port |
